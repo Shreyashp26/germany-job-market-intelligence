@@ -1,0 +1,49 @@
+skill,category,pattern
+Python,Language,\bpython\b
+SQL,Language,\bsql\b
+Java,Language,\bjava\b
+JavaScript,Language,\bjavascript\b
+TypeScript,Language,\btypescript\b
+C++,Language,c\+\+
+Scala,Language,\bscala\b
+Go,Language,\bgolang\b
+Rust,Language,\brust\b
+PostgreSQL,Database,\bpostgres(ql)?\b
+MySQL,Database,\bmysql\b
+MongoDB,Database,\bmongodb\b
+Snowflake,Data platform,\bsnowflake\b
+BigQuery,Data platform,\bbigquery\b
+Databricks,Data platform,\bdatabricks\b
+Spark,Data platform,\b(py)?spark\b
+Kafka,Data platform,\bkafka\b
+Airflow,Orchestration,\bairflow\b
+dbt,Orchestration,\bdbt\b
+Dagster,Orchestration,\bdagster\b
+Pandas,Library,\bpandas\b
+NumPy,Library,\bnumpy\b
+scikit-learn,ML,\bscikit-learn\b|\bsklearn\b
+TensorFlow,ML,\btensorflow\b
+PyTorch,ML,\bpytorch\b
+Machine learning,ML,\bmachine[ -]learning\b|\bmaschinelles lernen\b
+Deep learning,ML,\bdeep[ -]learning\b
+NLP,ML,\bnlp\b|natural language processing
+LLM,GenAI,\bllms?\b|large language model
+RAG,GenAI,\brag\b|retrieval[ -]augmented
+LangChain,GenAI,\blangchain\b
+Vector database,GenAI,vector (database|db|store)|\bpinecone\b|\bweaviate\b|\bqdrant\b|\bchroma(db)?\b
+AWS,Cloud,\baws\b|amazon web services
+Azure,Cloud,\bazure\b
+GCP,Cloud,\bgcp\b|google cloud
+Docker,DevOps,\bdocker\b
+Kubernetes,DevOps,\bkubernetes\b|\bk8s\b
+Terraform,DevOps,\bterraform\b
+Git,DevOps,\bgit(hub|lab)?\b
+CI/CD,DevOps,\bci/cd\b|\bcicd\b
+Linux,DevOps,\blinux\b
+Tableau,BI,\btableau\b
+Power BI,BI,\bpower ?bi\b
+Excel,BI,\bexcel\b
+FastAPI,Framework,\bfastapi\b
+Django,Framework,\bdjango\b
+React,Framework,\breact(\.js)?\b
+ETL,Data engineering,\betl\b|\belt\b

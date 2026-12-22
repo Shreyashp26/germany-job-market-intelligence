@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_postings
+    columns:
+      - name: posting_id
+        data_tests: [unique, not_null]
+      - name: language
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [en, de, unknown]
+      - name: seniority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [junior, senior, unspecified]
+      - name: is_germany
+        data_tests: [not_null]
+  - name: fct_posting_skills
+    columns:
+      - name: posting_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_postings')
+                field: posting_id
+  - name: mart_skill_demand
+    columns:
+      - name: skill
+        data_tests: [unique, not_null]

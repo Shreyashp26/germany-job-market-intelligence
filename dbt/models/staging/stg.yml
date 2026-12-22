@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: stg_arbeitnow_postings
+    columns:
+      - name: posting_id
+        data_tests: [unique, not_null]
+      - name: published_on
+        data_tests: [not_null]

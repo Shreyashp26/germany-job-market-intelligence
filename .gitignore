@@ -21,3 +21,6 @@ dagster_home/
 
 .env
 .DS_Store
+
+dbt/target/
+dbt/logs/

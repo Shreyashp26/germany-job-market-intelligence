@@ -50,3 +50,21 @@ python -m jobmarket.sql sql/01_explore.sql     # runs the five starter queries
 
 `load` rebuilds the table from all raw files each time, so it is safe to repeat. Read the queries in
 `sql/01_explore.sql`, change them, and run again: that is how you learn SQL here.
+
+## Step 3: dbt models (clean, Germany filter, cities, language, skills)
+
+```bash
+cd dbt
+dbt build --profiles-dir .     # loads seeds, builds models, runs 20 data tests
+```
+
+| Model | What it is |
+|---|---|
+| `stg_arbeitnow_postings` | one row per posting, cleaned types, HTML removed, newest copy kept |
+| `dim_postings` | adds `is_germany`, `city`, `language` (en/de), `is_remote`, `seniority` |
+| `fct_posting_skills` | one row per (German posting, skill mentioned) |
+| `mart_skill_demand` | postings and share per skill: the "how many skills" answer |
+
+Seeds in `dbt/seeds/`: `cities.csv` (name variants to one city) and `skills.csv` (skill, category, regex).
+Known limits: about 29% of German postings have no city (small towns, "Germany", remote); language and
+seniority are simple rules, not machine learning; skills are word matches, so "Go" and "R" are left out.
