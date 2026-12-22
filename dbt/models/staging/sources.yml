@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Files written by jobmarket.arbeitnow, loaded by jobmarket.load.
+    tables:
+      - name: arbeitnow_postings
+        columns:
+          - name: slug
+            data_tests: [not_null]

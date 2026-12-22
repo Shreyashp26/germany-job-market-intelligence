@@ -1,0 +1,8 @@
+# Where dbt connects. Path is relative to the folder you run dbt from (dbt/).
+jobmarket:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('JOBMARKET_DB', '../data/jobs.duckdb') }}"
+      threads: 1
