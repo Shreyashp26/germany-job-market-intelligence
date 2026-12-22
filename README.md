@@ -29,3 +29,14 @@ Raw postings and the database are not committed (`data/` is git-ignored): the ad
 |---|---|---|
 | [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | no | Up to 300 postings per page, full HTML description. Includes non-German cities, so filter. |
 | [Bundesagentur für Arbeit, Jobsuche](https://github.com/bundesAPI/jobsuche-api) | public header key | Official German listings. Search results have no description; it comes from a detail call. |
+
+## Step 1: download Arbeitnow postings
+
+```bash
+python -m jobmarket.arbeitnow            # all pages (about 30 s), writes data/raw/arbeitnow/dt=YYYY-MM-DD/jobs.jsonl
+python -m jobmarket.arbeitnow --max-pages 2
+```
+
+Raw data only: nothing is filtered here. The feed mixes countries (London, Paris, Amsterdam),
+so the "Germany only" filter happens in SQL in the next steps. Re-running the same day replaces
+that day's file (a `--max-pages` try-out also replaces it, so run the full download afterwards).
