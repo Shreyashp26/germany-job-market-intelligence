@@ -40,3 +40,13 @@ python -m jobmarket.arbeitnow --max-pages 2
 Raw data only: nothing is filtered here. The feed mixes countries (London, Paris, Amsterdam),
 so the "Germany only" filter happens in SQL in the next steps. Re-running the same day replaces
 that day's file (a `--max-pages` try-out also replaces it, so run the full download afterwards).
+
+## Step 2: load into DuckDB and write first SQL
+
+```bash
+python -m jobmarket.load                       # data/raw/*  ->  data/jobs.duckdb, table raw.arbeitnow_postings
+python -m jobmarket.sql sql/01_explore.sql     # runs the five starter queries
+```
+
+`load` rebuilds the table from all raw files each time, so it is safe to repeat. Read the queries in
+`sql/01_explore.sql`, change them, and run again: that is how you learn SQL here.
