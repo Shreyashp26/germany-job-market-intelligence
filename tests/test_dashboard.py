@@ -93,3 +93,17 @@ def test_page_explains_when_the_database_is_missing(tmp_path, monkeypatch):
     app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
     app.run()
     assert "Run the pipeline first" in app.error[0].value
+
+
+def test_page_explains_when_the_database_is_out_of_date(tmp_path, monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    db = tmp_path / "old.duckdb"
+    c = duckdb.connect(str(db))
+    c.execute("create table dim_postings as select 'x' as posting_id, true as is_germany")
+    c.close()
+    monkeypatch.setenv("JOBMARKET_DB", str(db))
+    app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
+    app.run()
+    assert "out of date" in app.error[0].value

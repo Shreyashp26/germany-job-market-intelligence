@@ -25,6 +25,13 @@ def connect(path: str):
 
 con = connect(str(DB))
 
+_columns = {r[0] for r in con.execute("describe dim_postings").fetchall()} if con.execute(
+    "select count(*) from information_schema.tables where table_name = 'dim_postings'").fetchone()[0] else set()
+if "is_tech_role" not in _columns:
+    st.error("The database is out of date (it has no is_tech_role column). Rebuild it: in Dagster click "
+             "Materialize all, or run `cd dbt && dbt build --profiles-dir .`, then reload this page.")
+    st.stop()
+
 
 def bar(frame, value, label, title):
     """Horizontal bars, longest on top."""
