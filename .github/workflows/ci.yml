@@ -17,7 +17,7 @@ jobs:
       - run: pip install -e ".[pipeline,dev]"
       - name: Lint
         run: ruff check .
-      - name: Tests (offline: no internet needed)
+      - name: Tests (offline, no internet needed)
         run: pytest -q
       - name: dbt project parses
         working-directory: dbt
