@@ -68,3 +68,17 @@ dbt build --profiles-dir .     # loads seeds, builds models, runs 20 data tests
 Seeds in `dbt/seeds/`: `cities.csv` (name variants to one city) and `skills.csv` (skill, category, regex).
 Known limits: about 29% of German postings have no city (small towns, "Germany", remote); language and
 seniority are simple rules, not machine learning; skills are word matches, so "Go" and "R" are left out.
+
+## Step 4: Dagster and CI
+
+```bash
+dagster dev -m jobmarket.orchestration     # web UI at http://localhost:3000
+dagster job execute -m jobmarket.orchestration -j daily_pipeline   # one run from the terminal
+```
+
+Three assets run in order: `raw_arbeitnow_files` (download) -> `raw_arbeitnow_table` (DuckDB) -> `dbt_models`
+(`dbt build`). A check fails the run if the table has fewer than 1,000 rows. The schedule `daily_pipeline_schedule`
+runs it every day at 07:30 Berlin time while `dagster dev` (or a Dagster daemon) is running on your computer.
+A failing dbt test fails the run, so bad data is noticed instead of silently used.
+
+CI (`.github/workflows/ci.yml`) runs ruff and the offline tests on every pull request. It never touches the internet.
