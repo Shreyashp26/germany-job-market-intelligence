@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data: never commit raw postings or the database (job ads belong to their publishers)
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+*.duckdb
+
+# dbt / Dagster
+target/
+dbt_packages/
+logs/
+.dagster/
+dagster_home/
+
+.env
+.DS_Store

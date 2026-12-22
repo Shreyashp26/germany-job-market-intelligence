@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobmarket"
+version = "0.1.0"
+description = "Germany job market intelligence: job postings -> DuckDB -> dbt -> Dagster -> dashboard -> RAG."
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31",
+    "duckdb>=1.1",
+]
+
+[project.optional-dependencies]
+pipeline = [
+    "dbt-duckdb>=1.9",
+    "dagster>=1.9",
+    "dagster-webserver>=1.9",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

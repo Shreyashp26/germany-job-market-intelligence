@@ -1,0 +1,31 @@
+# Germany job market intelligence
+
+What do junior AI and data jobs in Germany actually ask for? This project collects public job postings, turns them into clean tables, and answers that with numbers. Later it adds a chat ("ask the job market") that answers from the postings and shows its sources.
+
+**Status:** setup. Nothing is built yet.
+
+## Plan
+
+1. Ingest postings from public APIs (Arbeitnow, Bundesagentur für Arbeit) into raw files
+2. Model them with SQL and dbt in DuckDB: raw, cleaned, analysis tables
+3. Run daily with Dagster, with data-quality tests and CI
+4. Dashboard: skills by city and level
+5. Move storage and the app to a cloud
+6. RAG question answering with a vector database, sources and evals
+
+## Setup
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[pipeline,dev]"
+pytest
+```
+
+Raw postings and the database are not committed (`data/` is git-ignored): the ads belong to their publishers.
+
+## Data sources
+
+| Source | Key needed | Notes |
+|---|---|---|
+| [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | no | Up to 300 postings per page, full HTML description. Includes non-German cities, so filter. |
+| [Bundesagentur für Arbeit, Jobsuche](https://github.com/bundesAPI/jobsuche-api) | public header key | Official German listings. Search results have no description; it comes from a detail call. |
