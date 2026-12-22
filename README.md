@@ -82,3 +82,15 @@ runs it every day at 07:30 Berlin time while `dagster dev` (or a Dagster daemon)
 A failing dbt test fails the run, so bad data is noticed instead of silently used.
 
 CI (`.github/workflows/ci.yml`) runs ruff and the offline tests on every pull request. It never touches the internet.
+
+## Step 5: dashboard
+
+```bash
+pip install -e ".[pipeline,dashboard,dev]"
+streamlit run dashboard/app.py        # needs data/jobs.duckdb: run the pipeline first
+```
+
+Filters: city, level, ad language, remote, and "tech, data and AI roles only" (on by default; a guess from the job
+title, because the feed also holds sales, marketing and more). Charts show the share of matching postings that
+mention each skill, and a table lists the real postings behind the numbers so you can check them by eye.
+The queries live in `src/jobmarket/dashboard_data.py` and are tested without a browser.
