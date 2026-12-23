@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[pipeline,dashboard,cloud,dev]"
+      - run: pip install -e ".[pipeline,dashboard,cloud,rag,dev]"
       - name: Lint
         run: ruff check .
       - name: Tests (offline, no internet needed)
