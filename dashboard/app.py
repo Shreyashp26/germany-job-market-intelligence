@@ -44,7 +44,7 @@ def bar(frame, value, label, title):
 with st.sidebar:
     st.header("Filters")
     city = st.selectbox("City", ["All Germany", *dd.city_options(con)])
-    seniority = st.selectbox("Level", ["All", "junior", "unspecified", "senior"])
+    seniority = st.selectbox("Level", ["All", "student", "junior", "experienced", "senior", "unspecified"])
     language = st.selectbox("Posting language", ["All", "en", "de"])
     remote_only = st.checkbox("Remote only")
     tech_only = st.checkbox("Tech, data and AI roles only", value=True,
@@ -124,7 +124,8 @@ if not comparison.empty:
             tooltip=["level", "skill", "postings", "share_pct"]),
         use_container_width=True,
     )
-st.caption("'Junior' and 'senior' come from words in the job title, and most postings state neither.")
+st.caption("Level comes from words in the job title and from Arbeitnow's own tags (entry, experienced, team lead). "
+           "Internships and working-student roles are kept apart as 'student'. Many postings state no level at all.")
 
 st.subheader("Look at the real postings")
 choice = st.selectbox("Only postings mentioning", ["Any", *skills["skill"].tolist()])

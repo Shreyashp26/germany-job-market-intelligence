@@ -125,3 +125,10 @@ docker compose --profile orchestrate up --build dagster    # optional: Dagster U
 
 Data is kept in `./data` on your computer. `docker compose down` stops everything. The first start takes a few minutes (image build) plus about a minute for the download.
 `python -m jobmarket.pipeline` runs the same three steps without Docker.
+### Data quality fixes (December 2026)
+
+* **Cities:** towns that are not on the city list are now taken from the first part of the location text
+  (`city_source` says whether a city came from the list or was parsed). German postings without a city dropped from 29% to 12%.
+* **Level:** a bug made "International ..." titles look like internships. Level now uses the title, then Arbeitnow's own tags, and has
+  five values: `student` (internship, working student), `junior`, `experienced`, `senior`, `unspecified`.
+  Junior German postings went from 250 to 161 because students and false matches were removed.
