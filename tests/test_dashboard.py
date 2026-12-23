@@ -107,3 +107,12 @@ def test_page_explains_when_the_database_is_out_of_date(tmp_path, monkeypatch):
     app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
     app.run()
     assert "out of date" in app.error[0].value
+
+
+def test_city_options_order_is_stable_when_counts_tie(tmp_path):
+    """Streamlit resets a selectbox when its option list changes, so ties must sort the same way every time."""
+    c = duckdb.connect(str(tmp_path / "t.duckdb"))
+    c.execute("create table dim_postings as select * from (values "
+              + ",".join(f"('{i}','{n}',true)" for i, n in enumerate("DBACFE"))
+              + ") t(posting_id, city, is_germany)")
+    assert {tuple(dd.city_options(c)) for _ in range(20)} == {("A", "B", "C", "D", "E", "F")}
