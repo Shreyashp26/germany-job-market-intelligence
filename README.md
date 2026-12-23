@@ -106,3 +106,9 @@ ads mention most. Recruiters and agencies post for other firms, so a big number 
 "Skills that appear together": pick a skill and see which other skills the same postings mention. "Junior vs senior":
 skill shares side by side, with the sidebar Level filter ignored. Both warn about small groups; "junior" and "senior"
 come only from words in the title.
+
+## Step 6: BigQuery (cloud)
+
+The same pipeline can run on Google BigQuery: `python -m jobmarket.bigquery_load` loads the raw files and
+`dbt build --target bigquery` builds the models there. Setup steps (one-time, free sandbox, no credit card) and known
+limits are in [docs/CLOUD.md](docs/CLOUD.md). Status: tested offline only, not yet run on a real project.

@@ -1,4 +1,5 @@
-# Where dbt connects. Path is relative to the folder you run dbt from (dbt/).
+# Where dbt connects. Default target is the local DuckDB file.
+# Run on BigQuery instead with:  dbt build --profiles-dir . --target bigquery
 jobmarket:
   target: dev
   outputs:
@@ -6,3 +7,11 @@ jobmarket:
       type: duckdb
       path: "{{ env_var('JOBMARKET_DB', '../data/jobs.duckdb') }}"
       threads: 1
+
+    bigquery:
+      type: bigquery
+      method: oauth                      # uses `gcloud auth application-default login`
+      project: "{{ env_var('JOBMARKET_GCP_PROJECT', 'your-project-id') }}"
+      dataset: jobmarket                 # dbt writes staging and marts here
+      location: EU                       # data stays in the EU
+      threads: 4

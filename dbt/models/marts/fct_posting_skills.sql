@@ -9,5 +9,5 @@ select
     s.category
 from {{ ref('dim_postings') }} p
 join {{ ref('skills') }} s
-  on regexp_matches(lower(p.title || ' ' || p.description_text), s.pattern)
+  on {{ regex_match("lower(p.title || ' ' || p.description_text)", "s.pattern") }}
 where p.is_germany
