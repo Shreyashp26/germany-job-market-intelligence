@@ -24,3 +24,23 @@ jobs:
         env:
           DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
         run: dbt parse --profiles-dir .
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: docker compose --profile orchestrate config --quiet
+      - name: Build the image
+        run: docker build -t jobmarket .
+      - name: dbt project parses inside the image
+        run: docker run --rm -w /app/dbt jobmarket dbt parse --profiles-dir .
+      - name: Dashboard starts and answers its health check
+        run: |
+          docker run -d --name dash -p 8501:8501 jobmarket
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8501/_stcore/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs dash
+          exit 1

@@ -112,3 +112,16 @@ come only from words in the title.
 The same pipeline can run on Google BigQuery: `python -m jobmarket.bigquery_load` loads the raw files and
 `dbt build --target bigquery` builds the models there. Setup steps (one-time, free sandbox, no credit card) and known
 limits are in [docs/CLOUD.md](docs/CLOUD.md). Status: tested offline only, not yet run on a real project.
+
+## One command with Docker
+
+With Docker Desktop installed:
+
+```bash
+docker compose up --build        # downloads the data, builds the models, starts the dashboard
+# open http://localhost:8501
+docker compose --profile orchestrate up --build dagster    # optional: Dagster UI with the daily schedule at http://localhost:3100
+```
+
+Data is kept in `./data` on your computer. `docker compose down` stops everything. The first start takes a few minutes (image build) plus about a minute for the download.
+`python -m jobmarket.pipeline` runs the same three steps without Docker.

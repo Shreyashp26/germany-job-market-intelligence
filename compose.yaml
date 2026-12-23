@@ -1,0 +1,45 @@
+# Start everything:   docker compose up --build
+# Then open:          http://localhost:8501   (the dashboard)
+#
+# 1. `pipeline` runs once: download -> DuckDB -> dbt (about a minute the first time).
+# 2. `dashboard` starts when the pipeline has finished successfully.
+# Optional Dagster UI with the daily schedule:   docker compose --profile orchestrate up --build dagster
+#   then open http://localhost:3100
+#
+# Your data lives in ./data on your computer, so it survives restarts.
+
+x-app: &app
+  build: .
+  volumes:
+    - ./data:/app/data
+
+services:
+  pipeline:
+    <<: *app
+    command: ["python", "-m", "jobmarket.pipeline"]
+
+  dashboard:
+    <<: *app
+    ports:
+      - "8501:8501"
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dagster:
+    <<: *app
+    profiles: ["orchestrate"]
+    command: ["dagster", "dev", "-m", "jobmarket.orchestration", "-h", "0.0.0.0", "-p", "3100"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./data:/app/data
+      - dagster_home:/app/dagster_home
+
+volumes:
+  dagster_home:
