@@ -94,3 +94,9 @@ Filters: city, level, ad language, remote, and "tech, data and AI roles only" (o
 title, because the feed also holds sales, marketing and more). Charts show the share of matching postings that
 mention each skill, and a table lists the real postings behind the numbers so you can check them by eye.
 The queries live in `src/jobmarket/dashboard_data.py` and are tested without a browser.
+
+### Dashboard extras: trends and companies
+
+"Postings per day" shows when matching postings were published (the feed holds about a week, so the chart grows as
+the daily run keeps collecting). "Companies with the most postings" lists the top hirers with the three skills their
+ads mention most. Recruiters and agencies post for other firms, so a big number is not always a big employer.

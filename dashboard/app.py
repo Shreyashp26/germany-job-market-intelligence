@@ -80,6 +80,23 @@ with right:
     st.subheader("Language of the ad")
     st.dataframe(dd.language_split(con, f), hide_index=True)
 
+trend_col, company_col = st.columns(2)
+with trend_col:
+    st.subheader("Postings per day")
+    per_day = dd.postings_per_day(con, f)
+    st.altair_chart(
+        alt.Chart(per_day).mark_bar().encode(
+            x=alt.X("day:T", title=None), y=alt.Y("postings:Q", title="postings"),
+            tooltip=["day", "postings"]),
+        use_container_width=True,
+    )
+    st.caption("Arbeitnow keeps about a week of postings, so this chart gets longer as the daily run "
+               "collects more days. The first and last days can be partial.")
+with company_col:
+    st.subheader("Companies with the most postings")
+    st.dataframe(dd.top_companies(con, f), hide_index=True)
+    st.caption("Recruiters and agencies post for other firms, so a big number is not always a big employer.")
+
 st.subheader("Look at the real postings")
 choice = st.selectbox("Only postings mentioning", ["Any", *skills["skill"].tolist()])
 st.dataframe(

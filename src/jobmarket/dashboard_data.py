@@ -105,3 +105,52 @@ def sample_postings(con: duckdb.DuckDBPyConnection, f: Filters, skill: str | Non
         """,
         [*values, limit],
     ).df()
+
+
+def postings_per_day(con: duckdb.DuckDBPyConnection, f: Filters):
+    """How many matching postings were published each day. The feed only holds about a week,
+    so this grows longer as the daily pipeline keeps running."""
+    where, values = f.where()
+    return con.execute(
+        f"""
+        select p.published_on as day, count(*) as postings
+        from dim_postings p where {where}
+        group by 1 order by 1
+        """,
+        values,
+    ).df()
+
+
+def top_companies(con: duckdb.DuckDBPyConnection, f: Filters, top: int = 15):
+    """Companies with the most matching postings, with the skills their ads mention most.
+
+    Recruiters and agencies post for other firms, so a big number is not always a big employer.
+    """
+    where, values = f.where()
+    return con.execute(
+        f"""
+        with matching as (
+            select p.posting_id, p.company, p.city from dim_postings p where {where}
+        ),
+        company_skills as (
+            select m.company, s.skill, count(distinct m.posting_id) as n
+            from matching m join fct_posting_skills s using (posting_id)
+            group by 1, 2
+        ),
+        ranked_skills as (
+            select company, skill, row_number() over (partition by company order by n desc, skill) as rank
+            from company_skills
+        )
+        select
+            m.company,
+            count(distinct m.posting_id) as postings,
+            count(distinct m.city) as cities,
+            (select string_agg(skill, ', ' order by rank) from ranked_skills r
+             where r.company = m.company and r.rank <= 3) as top_skills
+        from matching m
+        group by m.company
+        order by postings desc, m.company
+        limit ?
+        """,
+        [*values, top],
+    ).df()
