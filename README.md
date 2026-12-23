@@ -1,134 +1,99 @@
 # Germany job market intelligence
 
-What do junior AI and data jobs in Germany actually ask for? This project collects public job postings, turns them into clean tables, and answers that with numbers. Later it adds a chat ("ask the job market") that answers from the postings and shows its sources.
+**Which skills do German job postings ask for, in which cities, at which level?**
+A small end-to-end data project: it downloads about 4,500 job postings from a public API, cleans and models them with SQL,
+runs on a schedule, checks its own data quality, and shows the answers in a dashboard. A cloud version (BigQuery) and a
+question-answering layer (RAG) are the next steps.
 
-**Status:** setup. Nothing is built yet.
+![Dashboard](docs/images/dashboard-overview.png)
 
-## Plan
+## What it found (one week of data, 16 to 23 December 2026)
 
-1. Ingest postings from public APIs (Arbeitnow, Bundesagentur für Arbeit) into raw files
-2. Model them with SQL and dbt in DuckDB: raw, cleaned, analysis tables
-3. Run daily with Dagster, with data-quality tests and CI
-4. Dashboard: skills by city and level
-5. Move storage and the app to a cloud
-6. RAG question answering with a vector database, sources and evals
+Of 4,447 postings in the feed, 1,792 are on Arbeitnow's German board. Of those, **569 have a tech, data or AI job title**.
+Among those 569:
 
-## Setup
+| Skill | Postings mentioning it |
+|---|---|
+| Python | 33% |
+| CI/CD | 20% |
+| Git | 20% |
+| AWS | 16% |
+| LLM | 16% |
+| SQL | 12.5% |
+
+Only 37 of the 569 are junior-level, so any junior result is a rough hint (the dashboard warns when a group is small).
+Skills are found by their name in the title or description: that shows what ads *mention*, not what a job truly requires.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Arbeitnow API] -->|download, dedupe| B[Raw JSONL files<br/>one folder per day]
+    B -->|load| C[(DuckDB<br/>raw.arbeitnow_postings)]
+    C -->|dbt: staging| D[stg_arbeitnow_postings]
+    D -->|dbt: marts| E[dim_postings<br/>fct_posting_skills<br/>mart_skill_demand]
+    E --> F[Streamlit dashboard]
+    E -.->|same models, BigQuery target| G[(BigQuery)]
+    H[Dagster: daily 07:30 Berlin,<br/>quality checks] -.->|runs| A
+```
+
+| Layer | Tool | What it does |
+|---|---|---|
+| Ingest | Python, requests | Paginated download, retries, polite pace, atomic writes, safe to re-run |
+| Storage | DuckDB | One file database, fast for this size |
+| Transform | dbt | Staging and marts, 15 data tests, seeds for cities and 48 skills |
+| Orchestrate | Dagster | Three assets in order, a row-count check, daily schedule |
+| Serve | Streamlit | Filters, skill charts, trends, companies, junior vs senior, real postings table |
+| Cloud (ready, not yet run) | BigQuery | Loader plus the same dbt models through database-neutral macros |
+| Package | Docker Compose | One command starts everything |
+| Quality | pytest, ruff, GitHub Actions | 62 offline tests, lint, Docker build check on every pull request |
+
+## Run it
+
+**With Docker Desktop (simplest):**
+
+```bash
+git clone https://github.com/Shreyashp26/germany-job-market-intelligence
+cd germany-job-market-intelligence
+docker compose up --build          # downloads, models, then starts the dashboard
+# open http://localhost:8501
+```
+
+**Without Docker (Python 3.12 or newer):**
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[pipeline,dev]"
-pytest
+python -m pip install -e ".[pipeline,dashboard,dev]"
+python -m pytest -q                       # 62 tests, no internet needed
+python -m jobmarket.pipeline              # download -> DuckDB -> dbt (about a minute)
+python -m streamlit run dashboard/app.py  # http://localhost:8501
+dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the daily schedule
 ```
 
-Raw postings and the database are not committed (`data/` is git-ignored): the ads belong to their publishers.
+## Design decisions worth knowing
 
-## Data sources
+* **Raw stays raw.** The download step stores postings exactly as received. Cleaning happens in SQL, where it can be changed and re-run.
+* **Re-running is safe.** One file per day, replaced atomically; the DuckDB load rebuilds the table; dbt rebuilds the models.
+* **Data quality is tested, not hoped for.** dbt tests (unique, not null, accepted values, relationships), a Dagster check that fails the run if the feed shrinks, and a unit test of the dbt models on made-up postings.
+* **Bugs found by looking at real rows:** the title rule once treated "International" as an internship; a mutation-checked test now guards it.
+* **Portable SQL.** The same models run on DuckDB and BigQuery; five macros isolate the differences (see `dbt/macros/cross_db.sql`).
 
-| Source | Key needed | Notes |
-|---|---|---|
-| [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | no | Up to 300 postings per page, full HTML description. Includes non-German cities, so filter. |
-| [Bundesagentur für Arbeit, Jobsuche](https://github.com/bundesAPI/jobsuche-api) | public header key | Official German listings. Search results have no description; it comes from a detail call. |
+## Limits, stated plainly
 
-## Step 1: download Arbeitnow postings
+* One week of data from one source. Trends need weeks of daily runs; the schedule only fires while Dagster is running.
+* 12% of German postings have no city (remote or vague locations). City comes from a list plus the first part of the location text.
+* "Tech role" and "level" are rules on the job title and Arbeitnow tags. They are good enough to explore, not a ground truth.
+* The BigQuery path is tested offline only and has not run on a real project yet ([docs/CLOUD.md](docs/CLOUD.md)).
+* RAG ("ask the job market") is not built yet.
 
-```bash
-python -m jobmarket.arbeitnow            # all pages (about 30 s), writes data/raw/arbeitnow/dt=YYYY-MM-DD/jobs.jsonl
-python -m jobmarket.arbeitnow --max-pages 2
-```
+## Data and licensing
 
-Raw data only: nothing is filtered here. The feed mixes countries (London, Paris, Amsterdam),
-so the "Germany only" filter happens in SQL in the next steps. Re-running the same day replaces
-that day's file (a `--max-pages` try-out also replaces it, so run the full download afterwards).
+Postings come from the free [Arbeitnow job board API](https://www.arbeitnow.com/blog/job-board-api) (please link back to them). Raw postings and the database are
+not committed to this repository because the ads belong to their publishers; each person downloads their own copy. Arbeitnow asks for contact
+before commercial use.
 
-## Step 2: load into DuckDB and write first SQL
+## More
 
-```bash
-python -m jobmarket.load                       # data/raw/*  ->  data/jobs.duckdb, table raw.arbeitnow_postings
-python -m jobmarket.sql sql/01_explore.sql     # runs the five starter queries
-```
-
-`load` rebuilds the table from all raw files each time, so it is safe to repeat. Read the queries in
-`sql/01_explore.sql`, change them, and run again: that is how you learn SQL here.
-
-## Step 3: dbt models (clean, Germany filter, cities, language, skills)
-
-```bash
-cd dbt
-dbt build --profiles-dir .     # loads seeds, builds models, runs 20 data tests
-```
-
-| Model | What it is |
-|---|---|
-| `stg_arbeitnow_postings` | one row per posting, cleaned types, HTML removed, newest copy kept |
-| `dim_postings` | adds `is_germany`, `city`, `language` (en/de), `is_remote`, `seniority` |
-| `fct_posting_skills` | one row per (German posting, skill mentioned) |
-| `mart_skill_demand` | postings and share per skill: the "how many skills" answer |
-
-Seeds in `dbt/seeds/`: `cities.csv` (name variants to one city) and `skills.csv` (skill, category, regex).
-Known limits: about 29% of German postings have no city (small towns, "Germany", remote); language and
-seniority are simple rules, not machine learning; skills are word matches, so "Go" and "R" are left out.
-
-## Step 4: Dagster and CI
-
-```bash
-dagster dev -m jobmarket.orchestration     # web UI at http://localhost:3000
-dagster job execute -m jobmarket.orchestration -j daily_pipeline   # one run from the terminal
-```
-
-Three assets run in order: `raw_arbeitnow_files` (download) -> `raw_arbeitnow_table` (DuckDB) -> `dbt_models`
-(`dbt build`). A check fails the run if the table has fewer than 1,000 rows. The schedule `daily_pipeline_schedule`
-runs it every day at 07:30 Berlin time while `dagster dev` (or a Dagster daemon) is running on your computer.
-A failing dbt test fails the run, so bad data is noticed instead of silently used.
-
-CI (`.github/workflows/ci.yml`) runs ruff and the offline tests on every pull request. It never touches the internet.
-
-## Step 5: dashboard
-
-```bash
-pip install -e ".[pipeline,dashboard,dev]"
-streamlit run dashboard/app.py        # needs data/jobs.duckdb: run the pipeline first
-```
-
-Filters: city, level, ad language, remote, and "tech, data and AI roles only" (on by default; a guess from the job
-title, because the feed also holds sales, marketing and more). Charts show the share of matching postings that
-mention each skill, and a table lists the real postings behind the numbers so you can check them by eye.
-The queries live in `src/jobmarket/dashboard_data.py` and are tested without a browser.
-
-### Dashboard extras: trends and companies
-
-"Postings per day" shows when matching postings were published (the feed holds about a week, so the chart grows as
-the daily run keeps collecting). "Companies with the most postings" lists the top hirers with the three skills their
-ads mention most. Recruiters and agencies post for other firms, so a big number is not always a big employer.
-
-### Dashboard extras: skills together, junior vs senior
-
-"Skills that appear together": pick a skill and see which other skills the same postings mention. "Junior vs senior":
-skill shares side by side, with the sidebar Level filter ignored. Both warn about small groups; "junior" and "senior"
-come only from words in the title.
-
-## Step 6: BigQuery (cloud)
-
-The same pipeline can run on Google BigQuery: `python -m jobmarket.bigquery_load` loads the raw files and
-`dbt build --target bigquery` builds the models there. Setup steps (one-time, free sandbox, no credit card) and known
-limits are in [docs/CLOUD.md](docs/CLOUD.md). Status: tested offline only, not yet run on a real project.
-
-## One command with Docker
-
-With Docker Desktop installed:
-
-```bash
-docker compose up --build        # downloads the data, builds the models, starts the dashboard
-# open http://localhost:8501
-docker compose --profile orchestrate up --build dagster    # optional: Dagster UI with the daily schedule at http://localhost:3100
-```
-
-Data is kept in `./data` on your computer. `docker compose down` stops everything. The first start takes a few minutes (image build) plus about a minute for the download.
-`python -m jobmarket.pipeline` runs the same three steps without Docker.
-### Data quality fixes (December 2026)
-
-* **Cities:** towns that are not on the city list are now taken from the first part of the location text
-  (`city_source` says whether a city came from the list or was parsed). German postings without a city dropped from 29% to 12%.
-* **Level:** a bug made "International ..." titles look like internships. Level now uses the title, then Arbeitnow's own tags, and has
-  five values: `student` (internship, working student), `junior`, `experienced`, `senior`, `unspecified`.
-  Junior German postings went from 250 to 161 because students and false matches were removed.
+* [docs/BUILD_LOG.md](docs/BUILD_LOG.md): step-by-step notes on how it was built
+* [docs/CLOUD.md](docs/CLOUD.md): BigQuery setup checklist and limits of the free sandbox
+* `sql/01_explore.sql`: starter queries for learning SQL on the raw table
