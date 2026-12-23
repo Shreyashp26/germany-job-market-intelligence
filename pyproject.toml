@@ -19,9 +19,11 @@ pipeline = [
     "dagster-webserver>=1.9",
 ]
 dashboard = ["streamlit>=1.40", "pandas>=2.2"]
+cloud = ["dbt-bigquery>=1.9", "google-cloud-bigquery>=3.25"]
 dev = [
     "pytest>=8",
     "ruff>=0.6",
+    "sqlglot>=25",
 ]
 
 [tool.setuptools.packages.find]

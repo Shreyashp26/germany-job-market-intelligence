@@ -14,12 +14,12 @@ select
     nullif(trim(location), '')                               as location_raw,
     coalesce(remote, false)                                  as is_remote_flag,
     url,
-    regexp_extract(url, 'https://www\.arbeitnow\.([a-z.]+)/', 1) as arbeitnow_site,
-    to_timestamp(created_at)::date                           as published_on,
+    {{ regex_first_group('url', "'https://www\\.arbeitnow\\.([a-z.]+)/'") }} as arbeitnow_site,
+    {{ unix_to_date('created_at') }}                           as published_on,
     tags,
     job_types,
     -- crude HTML -> text: drop tags, collapse spaces
-    trim(regexp_replace(regexp_replace(description, '<[^>]*>', ' ', 'g'), '\s+', ' ', 'g'))
+    trim({{ regex_replace_all(regex_replace_all('description', "'<[^>]*>'", "' '"), "'\\s+'", "' '") }})
                                                              as description_text,
     _fetched_at                                              as fetched_at
 from ranked
