@@ -1,0 +1,118 @@
+"""Dashboard tests: the questions (SQL) and a smoke test of the page itself."""
+from pathlib import Path
+
+import duckdb
+import pytest
+
+from jobmarket import dashboard_data as dd
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def con(tmp_path):
+    db = tmp_path / "t.duckdb"
+    c = duckdb.connect(str(db))
+    c.execute("""
+        create table dim_postings as select * from (values
+          ('1','Data Engineer','A','2026-12-20'::date,'u1','Berlin', true,  false,'en','junior', true),
+          ('2','ML Engineer',  'B','2026-12-21'::date,'u2','Berlin', true,  true, 'de','senior', true),
+          ('3','Analyst',      'C','2026-12-21'::date,'u3','Munich', true,  false,'de','junior', true),
+          ('4','Analyst UK',   'D','2026-12-21'::date,'u4','London', false, false,'en','junior', true),
+          ('5','Sales Manager','E','2026-12-21'::date,'u5','Munich', true,  false,'de','senior', false)
+        ) t(posting_id,title,company,published_on,url,city,is_germany,is_remote,language,seniority,is_tech_role)
+    """)
+    c.execute("""
+        create table fct_posting_skills as select * from (values
+          ('1','Python','Language'),('1','SQL','Language'),('2','Python','Language'),
+          ('3','SQL','Language'),('4','Python','Language')
+        ) t(posting_id,skill,category)
+    """)
+    c.close()
+    yield duckdb.connect(str(db), read_only=True)
+
+
+def test_foreign_postings_are_never_counted(con):
+    assert dd.total_postings(con, dd.Filters()) == 4
+
+
+def test_tech_only_drops_non_tech_titles(con):
+    assert dd.total_postings(con, dd.Filters(tech_only=True)) == 3
+
+
+def test_skill_share_is_relative_to_the_filtered_postings(con):
+    rows = dd.skill_demand(con, dd.Filters(tech_only=True)).set_index("skill")
+    assert rows.loc["Python", "postings"] == 2 and rows.loc["Python", "share_pct"] == 66.7
+    assert rows.loc["SQL", "postings"] == 2
+
+
+def test_filters_combine(con):
+    berlin_junior = dd.Filters(city="Berlin", seniority="junior")
+    assert dd.total_postings(con, berlin_junior) == 1
+    assert dd.skill_demand(con, berlin_junior)["skill"].tolist() == ["Python", "SQL"]
+    assert dd.total_postings(con, dd.Filters(remote_only=True)) == 1
+    assert dd.total_postings(con, dd.Filters(language="de")) == 3
+
+
+def test_no_match_gives_empty_results_not_a_crash(con):
+    none = dd.Filters(city="Berlin", language="de", seniority="junior")
+    assert dd.total_postings(con, none) == 0
+    assert dd.skill_demand(con, none).empty
+
+
+def test_filter_values_are_parameters_not_sql_text(con):
+    evil = dd.Filters(city="Berlin' or '1'='1")
+    assert dd.total_postings(con, evil) == 0
+
+
+def test_city_options_and_samples(con):
+    assert dd.city_options(con)[:1] == ["Berlin"] and set(dd.city_options(con)) == {"Berlin", "Munich"}
+    sample = dd.sample_postings(con, dd.Filters(), "SQL")
+    assert sorted(sample["title"]) == ["Analyst", "Data Engineer"]
+
+
+def test_page_renders_with_filters(tmp_path, monkeypatch, con):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    path = tmp_path / "t.duckdb"
+    monkeypatch.setenv("JOBMARKET_DB", str(path))
+    app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
+    app.run()
+    assert not app.exception
+    assert app.metric[0].value == "3"  # tech roles only is on by default
+    next(w for w in app.selectbox if w.label == "City").select("Berlin").run()
+    assert not app.exception and app.metric[0].value == "2"
+
+
+def test_page_explains_when_the_database_is_missing(tmp_path, monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("JOBMARKET_DB", str(tmp_path / "missing.duckdb"))
+    app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
+    app.run()
+    assert "Run the pipeline first" in app.error[0].value
+
+
+def test_page_explains_when_the_database_is_out_of_date(tmp_path, monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    db = tmp_path / "old.duckdb"
+    c = duckdb.connect(str(db))
+    c.execute("create table dim_postings as select 'x' as posting_id, true as is_germany")
+    c.close()
+    monkeypatch.setenv("JOBMARKET_DB", str(db))
+    app = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30)
+    app.run()
+    assert "out of date" in app.error[0].value
+
+
+def test_city_options_order_is_stable_when_counts_tie(tmp_path):
+    """Streamlit resets a selectbox when its option list changes, so ties must sort the same way every time."""
+    c = duckdb.connect(str(tmp_path / "t.duckdb"))
+    c.execute("create table dim_postings as select * from (values "
+              + ",".join(f"('{i}','{n}',true)" for i, n in enumerate("DBACFE"))
+              + ") t(posting_id, city, is_germany)")
+    assert {tuple(dd.city_options(c)) for _ in range(20)} == {("A", "B", "C", "D", "E", "F")}

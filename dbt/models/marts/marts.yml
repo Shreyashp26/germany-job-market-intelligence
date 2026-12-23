@@ -17,6 +17,8 @@ models:
                 values: [junior, senior, unspecified]
       - name: is_germany
         data_tests: [not_null]
+      - name: is_tech_role
+        data_tests: [not_null]
   - name: fct_posting_skills
     columns:
       - name: posting_id

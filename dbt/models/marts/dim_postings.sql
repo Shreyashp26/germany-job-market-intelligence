@@ -67,6 +67,10 @@ select
             then 'junior'
         else 'unspecified'
     end                                                         as seniority,
+    -- Rough guide from the title only: does this look like a tech / data / AI role?
+    regexp_matches(lower(s.title),
+        '\b(data|daten|ml|ai|ki|machine learning|software|devops|developer|entwickler|engineer|ingenieur|informatik|it|cloud|security|backend|frontend|full[ -]?stack|analyst|scientist|python|sap|cyber|platform|sre|qa)\b')
+                                                                as is_tech_role,
     s.description_text
 from scored s
 left join best_city b using (posting_id)

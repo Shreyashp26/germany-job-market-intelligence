@@ -1,0 +1,89 @@
+"""Streamlit dashboard. Run:  streamlit run dashboard/app.py"""
+import os
+from pathlib import Path
+
+import altair as alt
+import duckdb
+import streamlit as st
+
+from jobmarket import dashboard_data as dd
+
+DB = Path(os.environ.get("JOBMARKET_DB", Path(__file__).resolve().parents[1] / "data" / "jobs.duckdb"))
+
+st.set_page_config(page_title="Germany job market: skills", layout="wide")
+st.title("Which skills do German job postings ask for?")
+
+if not DB.exists():
+    st.error(f"No database at {DB}. Run the pipeline first: dagster dev -m jobmarket.orchestration")
+    st.stop()
+
+
+@st.cache_resource
+def connect(path: str):
+    return duckdb.connect(path, read_only=True)
+
+
+con = connect(str(DB))
+
+_columns = {r[0] for r in con.execute("describe dim_postings").fetchall()} if con.execute(
+    "select count(*) from information_schema.tables where table_name = 'dim_postings'").fetchone()[0] else set()
+if "is_tech_role" not in _columns:
+    st.error("The database is out of date (it has no is_tech_role column). Rebuild it: in Dagster click "
+             "Materialize all, or run `cd dbt && dbt build --profiles-dir .`, then reload this page.")
+    st.stop()
+
+
+def bar(frame, value, label, title):
+    """Horizontal bars, longest on top."""
+    return (
+        alt.Chart(frame).mark_bar()
+        .encode(x=alt.X(f"{value}:Q", title=title), y=alt.Y(f"{label}:N", sort="-x", title=None),
+                tooltip=[label, value])
+    )
+
+with st.sidebar:
+    st.header("Filters")
+    city = st.selectbox("City", ["All Germany", *dd.city_options(con)])
+    seniority = st.selectbox("Level", ["All", "junior", "unspecified", "senior"])
+    language = st.selectbox("Posting language", ["All", "en", "de"])
+    remote_only = st.checkbox("Remote only")
+    tech_only = st.checkbox("Tech, data and AI roles only", value=True,
+                            help="Guessed from the job title. The feed also holds sales, marketing and more.")
+
+f = dd.Filters(
+    city=None if city == "All Germany" else city,
+    seniority=None if seniority == "All" else seniority,
+    language=None if language == "All" else language,
+    remote_only=remote_only,
+    tech_only=tech_only,
+)
+
+total = dd.total_postings(con, f)
+st.metric("Postings matching the filters", f"{total:,}")
+if total == 0:
+    st.warning("No postings match. Loosen a filter.")
+    st.stop()
+if total < 30:
+    st.warning("Fewer than 30 postings: percentages jump around a lot at this size.")
+
+skills = dd.skill_demand(con, f)
+left, right = st.columns([3, 2])
+with left:
+    st.subheader("Most requested skills")
+    st.altair_chart(bar(skills, "share_pct", "skill", "% of postings"), use_container_width=True)
+    st.caption("A skill counts when its name appears in the title or description. "
+               "It shows what ads mention, not what a job truly requires.")
+with right:
+    st.subheader("Postings by city")
+    st.altair_chart(bar(dd.postings_by_city(con, f), "postings", "city", "postings"),
+                    use_container_width=True)
+    st.subheader("Language of the ad")
+    st.dataframe(dd.language_split(con, f), hide_index=True)
+
+st.subheader("Look at the real postings")
+choice = st.selectbox("Only postings mentioning", ["Any", *skills["skill"].tolist()])
+st.dataframe(
+    dd.sample_postings(con, f, None if choice == "Any" else choice),
+    hide_index=True,
+    column_config={"url": st.column_config.LinkColumn("link")},
+)
