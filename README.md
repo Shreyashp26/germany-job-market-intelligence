@@ -41,7 +41,7 @@ flowchart LR
 |---|---|---|
 | Ingest | Python, requests | Paginated download, retries, polite pace, atomic writes, safe to re-run |
 | Storage | DuckDB | One file database, fast for this size |
-| Transform | dbt | Staging and marts, 20 data tests, seeds for cities and 48 skills |
+| Transform | dbt | Staging and marts, 15 data tests, seeds for cities and 48 skills |
 | Orchestrate | Dagster | Three assets in order, a row-count check, daily schedule |
 | Serve | Streamlit | Filters, skill charts, trends, companies, junior vs senior, real postings table |
 | Cloud (ready, not yet run) | BigQuery | Loader plus the same dbt models through database-neutral macros |

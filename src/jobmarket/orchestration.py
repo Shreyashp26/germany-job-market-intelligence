@@ -63,7 +63,7 @@ def enough_rows(settings: Settings) -> dg.AssetCheckResult:
 @dg.asset(
     deps=[raw_arbeitnow_table],
     group_name="pipeline",
-    description="Runs `dbt build`: staging, marts and their 20 data tests.",
+    description="Runs `dbt build`: staging, marts and their 15 data tests.",
 )
 def dbt_models(context: dg.AssetExecutionContext, settings: Settings) -> None:
     dbt = Path(sys.executable).parent / "dbt"

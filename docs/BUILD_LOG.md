@@ -57,7 +57,7 @@ python -m jobmarket.sql sql/01_explore.sql     # runs the five starter queries
 
 ```bash
 cd dbt
-dbt build --profiles-dir .     # loads seeds, builds models, runs 20 data tests
+dbt build --profiles-dir .     # loads seeds, builds models, runs 15 data tests
 ```
 
 | Model | What it is |
