@@ -100,3 +100,9 @@ The queries live in `src/jobmarket/dashboard_data.py` and are tested without a b
 "Postings per day" shows when matching postings were published (the feed holds about a week, so the chart grows as
 the daily run keeps collecting). "Companies with the most postings" lists the top hirers with the three skills their
 ads mention most. Recruiters and agencies post for other firms, so a big number is not always a big employer.
+
+### Dashboard extras: skills together, junior vs senior
+
+"Skills that appear together": pick a skill and see which other skills the same postings mention. "Junior vs senior":
+skill shares side by side, with the sidebar Level filter ignored. Both warn about small groups; "junior" and "senior"
+come only from words in the title.

@@ -9,7 +9,7 @@ Every function takes an open DuckDB connection and the same filters:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import duckdb
 
@@ -154,3 +154,55 @@ def top_companies(con: duckdb.DuckDBPyConnection, f: Filters, top: int = 15):
         """,
         [*values, top],
     ).df()
+
+
+def skills_with(con: duckdb.DuckDBPyConnection, f: Filters, skill: str, top: int = 12):
+    """Among the filtered postings that mention `skill`, how many also mention each other skill."""
+    where, values = f.where()
+    frame = con.execute(
+        f"""
+        with with_skill as (
+            select distinct s.posting_id
+            from fct_posting_skills s join dim_postings p using (posting_id)
+            where {where} and s.skill = ?
+        )
+        select o.skill, o.category, count(distinct o.posting_id) as postings
+        from fct_posting_skills o
+        where o.posting_id in (select posting_id from with_skill) and o.skill <> ?
+        group by o.skill, o.category
+        order by postings desc, o.skill
+        limit ?
+        """,
+        [*values, skill, skill, top],
+    ).df()
+    base = con.execute(
+        f"""
+        select count(distinct s.posting_id)
+        from fct_posting_skills s join dim_postings p using (posting_id)
+        where {where} and s.skill = ?
+        """,
+        [*values, skill],
+    ).fetchone()[0]
+    frame["share_pct"] = (100.0 * frame["postings"] / base).round(1) if base else 0.0
+    frame.attrs["base"] = base
+    return frame
+
+
+def level_comparison(con: duckdb.DuckDBPyConnection, f: Filters, top: int = 12):
+    """Skill share among junior vs senior postings (the Level filter is ignored here).
+
+    Returns (long frame with level, skill, share_pct, and a dict of posting counts per level).
+    """
+    import pandas as pd
+
+    counts, frames = {}, []
+    for level in ("junior", "senior"):
+        lf = replace(f, seniority=level)
+        counts[level] = total_postings(con, lf)
+        frame = skill_demand(con, lf, top=60)
+        frame["level"] = level
+        frames.append(frame[["level", "skill", "postings", "share_pct"]])
+    both = pd.concat(frames, ignore_index=True)
+    # Keep the skills that matter most across both levels.
+    order = both.groupby("skill")["postings"].sum().sort_values(ascending=False).head(top).index
+    return both[both["skill"].isin(order)].reset_index(drop=True), counts
