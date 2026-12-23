@@ -12,7 +12,7 @@ WORKDIR /app
 # Install dependencies first: this layer is cached until pyproject.toml or src/ changes.
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install -e ".[pipeline,dashboard]"
+RUN pip install -e ".[pipeline,dashboard,rag]"
 
 COPY dbt ./dbt
 COPY dashboard ./dashboard

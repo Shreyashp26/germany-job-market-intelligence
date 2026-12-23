@@ -19,6 +19,7 @@ pipeline = [
     "dagster-webserver>=1.9",
 ]
 dashboard = ["streamlit>=1.40", "pandas>=2.2"]
+rag = ["scikit-learn>=1.5", "numpy>=1.26", "pandas>=2.2"]
 cloud = ["dbt-bigquery>=1.9", "google-cloud-bigquery>=3.25"]
 dev = [
     "pytest>=8",
