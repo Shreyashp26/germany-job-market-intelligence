@@ -85,7 +85,7 @@ def language_split(con: duckdb.DuckDBPyConnection, f: Filters):
 def city_options(con: duckdb.DuckDBPyConnection) -> list[str]:
     rows = con.execute(
         "select city from dim_postings where is_germany and city is not null "
-        "group by city order by count(*) desc"
+        "group by city order by count(*) desc, city"
     ).fetchall()
     return [r[0] for r in rows]
 
