@@ -65,6 +65,22 @@ def test_filter_values_are_parameters_not_sql_text(con):
     assert dd.total_postings(con, evil) == 0
 
 
+def test_postings_per_day_counts_each_day(con):
+    days = dd.postings_per_day(con, dd.Filters(tech_only=True))
+    assert days["postings"].tolist() == [1, 2]  # 20 Dec: one, 21 Dec: two (UK posting excluded)
+
+
+def test_top_companies_lists_their_most_mentioned_skills(con):
+    rows = dd.top_companies(con, dd.Filters(tech_only=True)).set_index("company")
+    assert list(rows.index) == ["A", "B", "C"]
+    assert rows.loc["A", "top_skills"] == "Python, SQL"
+    assert rows.loc["A", "postings"] == 1 and rows.loc["A", "cities"] == 1
+
+
+def test_top_companies_respects_the_city_filter(con):
+    assert dd.top_companies(con, dd.Filters(city="Munich"))["company"].tolist() == ["C", "E"]
+
+
 def test_city_options_and_samples(con):
     assert dd.city_options(con)[:1] == ["Berlin"] and set(dd.city_options(con)) == {"Berlin", "Munich"}
     sample = dd.sample_postings(con, dd.Filters(), "SQL")
