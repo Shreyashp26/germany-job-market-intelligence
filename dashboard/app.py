@@ -97,6 +97,35 @@ with company_col:
     st.dataframe(dd.top_companies(con, f), hide_index=True)
     st.caption("Recruiters and agencies post for other firms, so a big number is not always a big employer.")
 
+st.divider()
+st.header("Skills that appear together")
+pick = st.selectbox("Pick a skill", skills["skill"].tolist(), key="pair_skill")
+together = dd.skills_with(con, f, pick)
+st.write(f"{together.attrs['base']:,} matching postings mention **{pick}**. Of those, this share also mention:")
+if together.empty:
+    st.info("No other skill is mentioned together with this one in the current filter.")
+else:
+    st.altair_chart(bar(together, "share_pct", "skill", f"% of postings that mention {pick}"),
+                    use_container_width=True)
+
+st.divider()
+st.header("Junior vs senior postings")
+comparison, level_counts = dd.level_comparison(con, f)
+st.write(f"Junior postings: **{level_counts['junior']}**. Senior postings: **{level_counts['senior']}**. "
+         "The Level filter in the sidebar is ignored here; the other filters still apply.")
+if min(level_counts.values()) < 30:
+    st.warning("Fewer than 30 postings in one group: treat these shares as a rough hint, not a result.")
+if not comparison.empty:
+    st.altair_chart(
+        alt.Chart(comparison).mark_bar().encode(
+            y=alt.Y("skill:N", sort="-x", title=None),
+            x=alt.X("share_pct:Q", title="% of postings"),
+            yOffset="level:N", color=alt.Color("level:N", title="Level"),
+            tooltip=["level", "skill", "postings", "share_pct"]),
+        use_container_width=True,
+    )
+st.caption("'Junior' and 'senior' come from words in the job title, and most postings state neither.")
+
 st.subheader("Look at the real postings")
 choice = st.selectbox("Only postings mentioning", ["Any", *skills["skill"].tolist()])
 st.dataframe(

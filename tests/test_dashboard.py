@@ -81,6 +81,25 @@ def test_top_companies_respects_the_city_filter(con):
     assert dd.top_companies(con, dd.Filters(city="Munich"))["company"].tolist() == ["C", "E"]
 
 
+def test_skills_with_gives_the_share_among_postings_that_mention_the_skill(con):
+    rows = dd.skills_with(con, dd.Filters(tech_only=True), "Python").set_index("skill")
+    assert rows.attrs["base"] == 2           # postings 1 and 2 mention Python
+    assert rows.loc["SQL", "postings"] == 1 and rows.loc["SQL", "share_pct"] == 50.0
+    assert "Python" not in rows.index
+
+
+def test_skills_with_unknown_skill_is_empty_not_a_crash(con):
+    rows = dd.skills_with(con, dd.Filters(), "Fortran")
+    assert rows.empty and rows.attrs["base"] == 0
+
+
+def test_level_comparison_ignores_the_level_filter(con):
+    frame, counts = dd.level_comparison(con, dd.Filters(seniority="senior", tech_only=True))
+    assert counts == {"junior": 2, "senior": 1}
+    junior = frame[frame["level"] == "junior"].set_index("skill")
+    assert junior.loc["SQL", "share_pct"] == 100.0 and junior.loc["Python", "share_pct"] == 50.0
+
+
 def test_city_options_and_samples(con):
     assert dd.city_options(con)[:1] == ["Berlin"] and set(dd.city_options(con)) == {"Berlin", "Munich"}
     sample = dd.sample_postings(con, dd.Filters(), "SQL")
