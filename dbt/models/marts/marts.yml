@@ -14,7 +14,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [junior, senior, unspecified]
+                values: [student, junior, experienced, senior, unspecified]
       - name: is_germany
         data_tests: [not_null]
       - name: is_tech_role

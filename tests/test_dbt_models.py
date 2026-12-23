@@ -18,10 +18,10 @@ EN = "We are looking for you to join our team and you will work with the data an
 DE = "Wir suchen dich für unser Team und du arbeitest mit der Datenbank und wir bieten die Chance " * 6
 
 
-def row(slug, location, text, site="com", title="Data Engineer", remote=False):
+def row(slug, location, text, site="com", title="Data Engineer", remote=False, job_types=()):
     return {"slug": slug, "company_name": "ACME", "title": title, "description": f"<p>{text}</p>",
             "remote": remote, "url": f"https://www.arbeitnow.{site}/jobs/{slug}", "tags": [],
-            "job_types": [], "location": location, "created_at": 1797969663,
+            "job_types": list(job_types), "location": location, "created_at": 1797969663,
             "_source": "arbeitnow", "_fetched_at": "2026-12-22T20:00:00+00:00"}
 
 
@@ -37,6 +37,11 @@ def built(tmp_path_factory):
         row("d", "London", EN, site="com"),  # German board, foreign place
         row("e", "Homeoffice", EN, title="Junior Analyst"),
         row("f", None, EN, remote=True),
+        row("g", "Gilching, Bayern, Germany", EN, title="Product Manager International Energy"),
+        row("h", "Germany (Remote)", EN, title="Data Intern"),
+        row("i", "Bayern", EN, title="Analyst", job_types=["Berufseinstieg"]),
+        row("j", "Köln", EN, title="Analyst", job_types=["berufserfahren"]),
+        row("k", "Ulm", EN, title="Analyst", job_types=["Teamleitung"]),
     ]
     folder = tmp / "raw" / "arbeitnow" / "dt=2026-12-22"
     folder.mkdir(parents=True)
@@ -59,12 +64,15 @@ def one(con, sql):
 
 def test_german_filter_drops_other_boards_and_foreign_places(built):
     assert one(built, "select posting_id from dim_postings where is_germany order by 1") == [
-        ("a",), ("b",), ("e",), ("f",)]
+        ("a",), ("b",), ("e",), ("f",), ("g",), ("h",), ("i",), ("j",), ("k",)]
 
 
 def test_city_matching_handles_german_names_and_first_of_several(built):
     got = dict(one(built, "select posting_id, city from dim_postings where is_germany"))
-    assert got == {"a": "Munich", "b": "Berlin", "e": None, "f": None}
+    assert got == {"a": "Munich", "b": "Berlin", "e": None, "f": None, "g": "Gilching", "h": None,
+                   "i": None, "j": "Cologne", "k": "Ulm"}
+    sources = dict(one(built, "select posting_id, city_source from dim_postings where is_germany"))
+    assert sources["a"] == "list" and sources["g"] == "parsed" and sources["h"] is None
 
 
 def test_language_remote_and_seniority(built):
@@ -82,3 +90,13 @@ def test_skills_use_word_boundaries(built):
     assert "MySQL" in skills  # MySQL is its own skill
     only_sql = one(built, "select count(*) from fct_posting_skills where posting_id='a' and skill='SQL'")
     assert only_sql == [(1,)]
+
+
+def test_level_uses_title_words_then_tags_and_does_not_trip_on_international(built):
+    levels = dict(one(built, "select posting_id, seniority from dim_postings where is_germany"))
+    assert levels["g"] == "unspecified"   # "International" must not look like "Intern"
+    assert levels["h"] == "student"       # "Data Intern"
+    assert levels["i"] == "junior"        # tag: Berufseinstieg
+    assert levels["j"] == "experienced"   # tag: berufserfahren
+    assert levels["k"] == "senior"        # tag: Teamleitung
+    assert levels["b"] == "senior"        # title word wins

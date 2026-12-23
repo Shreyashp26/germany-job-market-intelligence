@@ -112,3 +112,11 @@ come only from words in the title.
 The same pipeline can run on Google BigQuery: `python -m jobmarket.bigquery_load` loads the raw files and
 `dbt build --target bigquery` builds the models there. Setup steps (one-time, free sandbox, no credit card) and known
 limits are in [docs/CLOUD.md](docs/CLOUD.md). Status: tested offline only, not yet run on a real project.
+
+### Data quality fixes (December 2026)
+
+* **Cities:** towns that are not on the city list are now taken from the first part of the location text
+  (`city_source` says whether a city came from the list or was parsed). German postings without a city dropped from 29% to 12%.
+* **Level:** a bug made "International ..." titles look like internships. Level now uses the title, then Arbeitnow's own tags, and has
+  five values: `student` (internship, working student), `junior`, `experienced`, `senior`, `unspecified`.
+  Junior German postings went from 250 to 161 because students and false matches were removed.

@@ -18,6 +18,8 @@ select
     {{ unix_to_date('created_at') }}                           as published_on,
     tags,
     job_types,
+    -- the tags as one lowercase text, so patterns can look for words in it
+    lower(coalesce(array_to_string(job_types, ' | '), ''))      as job_types_text,
     -- crude HTML -> text: drop tags, collapse spaces
     trim({{ regex_replace_all(regex_replace_all('description', "'<[^>]*>'", "' '"), "'\\s+'", "' '") }})
                                                              as description_text,
