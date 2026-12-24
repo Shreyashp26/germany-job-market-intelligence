@@ -1,4 +1,4 @@
-"""Public dashboard: reads only public_data/ (counts, no posting text). Run:  streamlit run dashboard/public_app.py"""
+"""Public dashboard: reads only public_data/ (counts, no posting text). Run:  streamlit run public/app.py"""
 from pathlib import Path
 
 import altair as alt

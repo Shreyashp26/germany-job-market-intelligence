@@ -47,7 +47,7 @@ def test_public_app_renders_from_snapshots():
 
     from streamlit.testing.v1 import AppTest
 
-    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard" / "public_app.py"), default_timeout=30)
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "public" / "app.py"), default_timeout=30)
     app.run()
     assert not app.exception
     assert app.title[0].value.startswith("Which skills")
