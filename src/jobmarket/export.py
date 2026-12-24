@@ -2,7 +2,7 @@
 
     python -m jobmarket.export            # writes public_data/snapshots/<date>.json and public_data/latest.json
 
-The public dashboard (dashboard/public_app.py) reads only these files, so it can be hosted without the database
+The public dashboard (public/app.py) reads only these files, so it can be hosted without the database
 and without republishing anyone's job ads.
 """
 from __future__ import annotations
