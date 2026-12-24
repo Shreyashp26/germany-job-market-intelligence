@@ -59,6 +59,20 @@ class OllamaGenerator:
         return reply["response"].strip()
 
 
+def installed_models(host: str = "http://localhost:11434", get=None) -> list[str]:
+    """Names of the Ollama models that can write text. Empty if Ollama is not running."""
+    def http_get(url: str) -> dict:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            return json.loads(response.read())
+
+    try:
+        reply = (get or http_get)(f"{host.rstrip('/')}/api/tags")
+    except (OSError, ValueError):
+        return []
+    # Embedding models (nomic-embed-text and the like) cannot write answers.
+    return sorted(m["name"] for m in reply.get("models", []) if "embed" not in m["name"])
+
+
 @dataclass
 class Answer:
     text: str
