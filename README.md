@@ -70,6 +70,10 @@ python -m streamlit run dashboard/app.py  # http://localhost:8501
 dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the daily schedule
 ```
 
+**Older database?** `python -m jobmarket.pipeline` and Dagster already run `dbt build --full-refresh`. If you run dbt by hand
+on a database made before the skills seed gained its `exact` column, use `cd dbt && dbt build --full-refresh --profiles-dir .` once,
+otherwise the seed step fails.
+
 ## Design decisions worth knowing
 
 * **Raw stays raw.** The download step stores postings exactly as received. Cleaning happens in SQL, where it can be changed and re-run.
