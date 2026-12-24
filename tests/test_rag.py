@@ -136,3 +136,19 @@ def test_vector_search_with_a_filter_still_finds_a_small_city(con):
     s = index.Searcher(con, FakeEmbedder())
     hits = s.search("dbt airflow pipelines", k=3, mode="vector", filters=Filters(city="Leipzig"), pool=5)
     assert [h.posting_id for h in hits] == ["leip"]
+
+
+def test_installed_models_skips_embedding_models():
+    from jobmarket.rag.answer import installed_models
+
+    reply = {"models": [{"name": "nomic-embed-text:latest"}, {"name": "gemma3:4b"}]}
+    assert installed_models(get=lambda url: reply) == ["gemma3:4b"]
+
+
+def test_installed_models_is_empty_when_ollama_is_down():
+    from jobmarket.rag.answer import installed_models
+
+    def down(url):
+        raise OSError("connection refused")
+
+    assert installed_models(get=down) == []

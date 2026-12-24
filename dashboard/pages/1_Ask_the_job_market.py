@@ -54,7 +54,13 @@ with st.sidebar:
                     help="keyword = exact words (BM25); vector = related meaning; hybrid = both merged")
     count = st.slider("Results", 3, 15, 5)
     use_llm = st.checkbox("Write an answer with a local model (needs Ollama)")
-    llm_model = st.text_input("Ollama model", "llama3.2") if use_llm else None
+    llm_model = None
+    if use_llm:
+        models = answer_module.installed_models()
+        if models:
+            llm_model = st.selectbox("Ollama model", models)
+        else:
+            st.warning("No model found. Start Ollama and run: `ollama pull llama3.2`")
 
 question = st.text_input("Your question or role description",
                          placeholder="junior data engineer with Python and SQL, remote")
@@ -62,7 +68,7 @@ if question:
     filters = dd.Filters(city=None if city == "All Germany" else city,
                          seniority=None if level == "All" else level)
     hits = searcher.search(question, k=count, mode=mode, filters=filters)
-    generator = answer_module.OllamaGenerator(llm_model) if use_llm else None
+    generator = answer_module.OllamaGenerator(llm_model) if llm_model else None
     try:
         result = answer_module.answer(question, hits, generator)
     except (OSError, ValueError, KeyError) as problem:  # Ollama not running, model missing, and so on
