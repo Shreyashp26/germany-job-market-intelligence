@@ -46,7 +46,7 @@ flowchart LR
 | Serve | Streamlit | Filters, skill charts, trends, companies, junior vs senior, real postings table |
 | Cloud (ready, not yet run) | BigQuery | Loader plus the same dbt models through database-neutral macros |
 | Package | Docker Compose | One command starts everything |
-| Quality | pytest, ruff, GitHub Actions | 76 offline tests, lint, Docker build check on every pull request |
+| Quality | pytest, ruff, GitHub Actions | 79 offline tests, lint, Docker build check on every pull request |
 
 ## Run it
 
@@ -64,7 +64,7 @@ docker compose up --build          # downloads, models, then starts the dashboar
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -e ".[pipeline,dashboard,dev]"
-python -m pytest -q                       # 76 tests, no internet needed
+python -m pytest -q                       # 79 tests, no internet needed
 python -m jobmarket.pipeline              # download -> DuckDB -> dbt (about a minute)
 python -m streamlit run dashboard/app.py  # http://localhost:8501
 dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the daily schedule
