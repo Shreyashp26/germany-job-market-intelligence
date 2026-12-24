@@ -45,11 +45,11 @@
    "postings": 6
   },
   {
-   "city": "Gilching",
+   "city": "Bonn",
    "postings": 5
   },
   {
-   "city": "Bonn",
+   "city": "Gilching",
    "postings": 5
   },
   {
@@ -95,31 +95,6 @@
     "level": "junior",
     "share_pct": 13.5,
     "skill": "SQL"
-   },
-   {
-    "level": "junior",
-    "share_pct": 10.8,
-    "skill": "TypeScript"
-   },
-   {
-    "level": "junior",
-    "share_pct": 8.1,
-    "skill": "Azure"
-   },
-   {
-    "level": "junior",
-    "share_pct": 5.4,
-    "skill": "Java"
-   },
-   {
-    "level": "junior",
-    "share_pct": 5.4,
-    "skill": "Linux"
-   },
-   {
-    "level": "junior",
-    "share_pct": 2.7,
-    "skill": "AWS"
    },
    {
     "level": "senior",

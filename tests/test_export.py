@@ -51,3 +51,11 @@ def test_public_app_renders_from_snapshots():
     app.run()
     assert not app.exception
     assert app.title[0].value.startswith("Which skills")
+
+
+def test_junior_senior_groups_under_five_are_hidden():
+    c = _con()
+    c.execute("insert into fct_posting_skills values ('0', 'Rare', 'x')")  # one junior posting mentions it
+    snap = export.build_snapshot(c, "2026-12-24")
+    assert all(r["skill"] != "Rare" for r in snap["junior_vs_senior"]["rows"])
+    assert any(r["skill"] == "Python" for r in snap["junior_vs_senior"]["rows"])

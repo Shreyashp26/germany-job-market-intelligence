@@ -46,7 +46,9 @@ def build_snapshot(con: duckdb.DuckDBPyConnection, day: str | None = None) -> di
     comparison, counts = dd.level_comparison(con, tech, top=12)
     snapshot["junior_vs_senior"] = {
         "counts": {k: int(v) for k, v in counts.items()},
-        "rows": _frame_rows(comparison, ["level", "skill", "share_pct"]),
+        "rows": [{"level": r["level"], "skill": r["skill"], "share_pct": r["share_pct"]}
+                 for r in _frame_rows(comparison, ["level", "skill", "postings", "share_pct"])
+                 if r["postings"] >= MIN_CELL],
     }
     snapshot["skills_tech"] = [r for r in snapshot["skills_tech"] if r["postings"] >= MIN_CELL]
     return snapshot

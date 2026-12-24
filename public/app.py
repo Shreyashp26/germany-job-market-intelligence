@@ -19,7 +19,7 @@ if not snapshots:
 latest = snapshots[-1]
 
 st.caption(
-    f"Snapshot of {latest['date']}. Source: Arbeitnow job board API (link back: arbeitnow.com). "
+    f"Snapshot of {latest['date']}. Source: [Arbeitnow](https://www.arbeitnow.com) job board API. "
     "Counts only: no job ads are republished here."
 )
 a, b, c = st.columns(3)
