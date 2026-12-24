@@ -5,7 +5,13 @@ A small end-to-end data project: it downloads about 4,500 job postings from a pu
 runs on a schedule, checks its own data quality, shows the answers in a dashboard, and lets you search the posting text
 (keyword + vector search, measured on a small test set). A BigQuery version is written but has not run on a real project yet.
 
+**Live demo (counts only, updated daily): https://germany-job-skills.streamlit.app**
+
 ![Dashboard](docs/images/dashboard-overview.png)
+
+| Junior vs senior | Search the posting text (local) | Public live dashboard |
+|---|---|---|
+| ![Junior vs senior](docs/images/dashboard-compare.png) | ![Ask the job market](docs/images/ask-the-job-market.png) | ![Public dashboard](docs/images/public-dashboard.png) |
 
 ## What it found (one week of data, 16 to 23 December 2026)
 
