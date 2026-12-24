@@ -122,3 +122,17 @@ def test_tfidf_embedder_roundtrip(tmp_path):
     e.save(path)
     v1, v2 = e.embed(["react css"])[0], TfidfSvdEmbedder.load(path).embed(["react css"])[0]
     assert len(v1) == 8 and v1 == pytest.approx(v2)
+
+
+def test_vector_search_with_a_filter_still_finds_a_small_city(con):
+    """Regression: the filter used to be applied after taking the closest passages in all of Germany."""
+    for i in range(30):  # many close matches elsewhere
+        con.execute("insert into dim_postings values (?,?,?,?,?,?,?,?,?,?,?)",
+                    [f"b{i}", "Data Engineer", "Co", "Berlin", "senior", "dbt airflow pipelines " * 40,
+                     "u", True, False, "en", True])
+    con.execute("insert into dim_postings values ('leip','Data Engineer','Co','Leipzig','junior',"
+                "'dbt pipelines ' , 'u', true, false, 'en', true)")
+    index.build_index(con, FakeEmbedder())
+    s = index.Searcher(con, FakeEmbedder())
+    hits = s.search("dbt airflow pipelines", k=3, mode="vector", filters=Filters(city="Leipzig"), pool=5)
+    assert [h.posting_id for h in hits] == ["leip"]

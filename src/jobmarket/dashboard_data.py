@@ -9,9 +9,34 @@ Every function takes an open DuckDB connection and the same filters:
 """
 from __future__ import annotations
 
+import shutil
+import tempfile
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 import duckdb
+
+
+def db_stamp(path: Path) -> float:
+    """Changes whenever the database file (or its write-ahead log) changes."""
+    files = [path, path.with_name(path.name + ".wal")]
+    return max((f.stat().st_mtime_ns for f in files if f.exists()), default=0)
+
+
+def open_snapshot(path: Path) -> duckdb.DuckDBPyConnection:
+    """Open a read-only connection to a private COPY of the database.
+
+    A DuckDB file that one program has open cannot be written by another. If the dashboard held the real
+    file open, the daily pipeline (or `rag build`) would fail while the dashboard is running. Reading a
+    copy keeps the real file free. Call this again when `db_stamp` changes to pick up new data.
+    """
+    folder = Path(tempfile.mkdtemp(prefix="jobmarket-snapshot-"))
+    target = folder / path.name
+    shutil.copy2(path, target)
+    wal = path.with_name(path.name + ".wal")
+    if wal.exists():
+        shutil.copy2(wal, target.with_name(target.name + ".wal"))
+    return duckdb.connect(str(target), read_only=True)
 
 
 @dataclass(frozen=True)

@@ -151,3 +151,23 @@ def test_city_options_order_is_stable_when_counts_tie(tmp_path):
               + ",".join(f"('{i}','{n}',true)" for i, n in enumerate("DBACFE"))
               + ") t(posting_id, city, is_germany)")
     assert {tuple(dd.city_options(c)) for _ in range(20)} == {("A", "B", "C", "D", "E", "F")}
+
+
+def test_snapshot_copy_does_not_block_a_writer(tmp_path):
+    """Regression: an open dashboard connection used to block the pipeline from writing the database."""
+    import duckdb
+
+    from jobmarket import dashboard_data as dd
+
+    db = tmp_path / "jobs.duckdb"
+    writer = duckdb.connect(str(db))
+    writer.execute("create table t as select 1 as x")
+    writer.close()
+    reader = dd.open_snapshot(db)
+    assert reader.execute("select x from t").fetchone() == (1,)
+    again = duckdb.connect(str(db))  # would raise IOException if the real file were held open
+    again.execute("insert into t values (2)")
+    again.close()
+    stamp_after = dd.db_stamp(db)
+    assert stamp_after > 0
+    reader.close()

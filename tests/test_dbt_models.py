@@ -25,10 +25,26 @@ def row(slug, location, text, site="com", title="Data Engineer", remote=False, j
             "_source": "arbeitnow", "_fetched_at": "2026-12-22T20:00:00+00:00"}
 
 
-@pytest.fixture(scope="module")
-def built(tmp_path_factory):
+def build(tmp, rows):
     if not DBT.exists():
         pytest.skip("dbt is not installed")
+    folder = tmp / "raw" / "arbeitnow" / "dt=2026-12-22"
+    folder.mkdir(parents=True)
+    with open(folder / "jobs.jsonl", "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    db = tmp / "t.duckdb"
+    load.load(db, tmp / "raw")
+    project = tmp / "dbt"
+    shutil.copytree(ROOT / "dbt", project, ignore=shutil.ignore_patterns("target", "logs"))
+    env = {**os.environ, "JOBMARKET_DB": str(db), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
+    result = subprocess.run([str(DBT), "build", "--full-refresh", "--profiles-dir", "."], cwd=project, env=env,
+                            capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stdout[-3000:]
+    return duckdb.connect(str(db), read_only=True)
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("dbt")
     rows = [
         row("a", "München, Bayern", EN + " Python and SQL, also MySQL and NoSQL, Docker."),
@@ -43,19 +59,7 @@ def built(tmp_path_factory):
         row("j", "Köln", EN, title="Analyst", job_types=["berufserfahren"]),
         row("k", "Ulm", EN, title="Analyst", job_types=["Teamleitung"]),
     ]
-    folder = tmp / "raw" / "arbeitnow" / "dt=2026-12-22"
-    folder.mkdir(parents=True)
-    with open(folder / "jobs.jsonl", "w", encoding="utf-8") as f:
-        f.writelines(json.dumps(r) + "\n" for r in rows)
-    db = tmp / "t.duckdb"
-    load.load(db, tmp / "raw")
-    project = tmp / "dbt"
-    shutil.copytree(ROOT / "dbt", project, ignore=shutil.ignore_patterns("target", "logs"))
-    env = {**os.environ, "JOBMARKET_DB": str(db), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
-    result = subprocess.run([str(DBT), "build", "--profiles-dir", "."], cwd=project, env=env,
-                            capture_output=True, text=True, check=False)
-    assert result.returncode == 0, result.stdout[-3000:]
-    return duckdb.connect(str(db), read_only=True)
+    return build(tmp, rows)
 
 
 def one(con, sql):
@@ -100,3 +104,41 @@ def test_level_uses_title_words_then_tags_and_does_not_trip_on_international(bui
     assert levels["j"] == "experienced"   # tag: berufserfahren
     assert levels["k"] == "senior"        # tag: Teamleitung
     assert levels["b"] == "senior"        # title word wins
+
+
+@pytest.fixture(scope="module")
+def built_rules(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("dbt_rules")
+    rows = [
+        row("t1", "Berlin", EN, title="Systemadministrator Windows (m/w/d)"),
+        row("t2", "Berlin", EN, title="Fachinformatiker für Systemintegration (m/w/d)"),
+        row("t3", "Berlin", EN, title="Softwareentwickler (m/w/x) C#"),
+        row("t4", "Berlin", EN, title="Senior Analytics Engineer - Finance"),
+        row("n1", "Berlin", EN, title="Sales Engineer Automotive"),
+        row("n2", "Berlin", EN, title="Maschinenbauingenieur (m/w/d)"),
+        row("n3", "Berlin", EN, title="Engineering Manager Produktion"),
+        row("n4", "Berlin", EN, title="Produktentwickler Trockenprodukte"),
+        row("x1", "Berlin", EN + " Strong Excel skills. We build a ReAct agent. Teams that excel at React."),
+        row("x3", "Berlin", EN + " We build a ReAct agent with tools."),
+        row("x2", "Berlin", EN + " You excel at teamwork and react quickly."),
+    ]
+    rows.append({**row("h1", "Berlin", EN), "description": "&lt;ul&gt;&lt;li&gt;Python &amp;amp; SQL&lt;/li&gt;&lt;/ul&gt; R&amp;D"})
+    return build(tmp, rows)
+
+
+def test_tech_role_rule_counts_it_titles_and_skips_mechanical_and_sales(built_rules):
+    got = dict(one(built_rules, "select posting_id, is_tech_role from dim_postings"))
+    assert [k for k, v in got.items() if k.startswith("t") and not v] == []
+    assert [k for k, v in got.items() if k.startswith("n") and v] == []
+
+
+def test_exact_skills_ignore_the_verb_excel_and_the_react_agent_pattern(built_rules):
+    got = {(r[0], r[1]) for r in one(built_rules, "select posting_id, skill from fct_posting_skills")}
+    assert ("x1", "Excel") in got and ("x1", "React") in got
+    assert not {s for p, s in got if p in ("x2", "x3")} & {"Excel", "React"}
+
+
+def test_escaped_html_is_decoded_then_stripped(built_rules):
+    text = one(built_rules, "select description_text from dim_postings where posting_id = 'h1'")[0][0]
+    assert "<" not in text and "&lt;" not in text and "&amp;" not in text
+    assert "Python & SQL" in text

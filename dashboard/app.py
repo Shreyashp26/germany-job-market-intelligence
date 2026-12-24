@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 import altair as alt
-import duckdb
 import streamlit as st
 
 from jobmarket import dashboard_data as dd
@@ -18,12 +17,13 @@ if not DB.exists():
     st.stop()
 
 
-@st.cache_resource
-def connect(path: str):
-    return duckdb.connect(path, read_only=True)
+@st.cache_resource(max_entries=1)
+def connect(path: str, stamp: float):
+    # a private copy, so this page never blocks the pipeline from writing the real file
+    return dd.open_snapshot(Path(path))
 
 
-con = connect(str(DB))
+con = connect(str(DB), dd.db_stamp(DB))
 
 _columns = {r[0] for r in con.execute("describe dim_postings").fetchall()} if con.execute(
     "select count(*) from information_schema.tables where table_name = 'dim_postings'").fetchone()[0] else set()

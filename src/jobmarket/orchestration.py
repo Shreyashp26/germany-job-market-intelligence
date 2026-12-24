@@ -69,7 +69,7 @@ def dbt_models(context: dg.AssetExecutionContext, settings: Settings) -> None:
     dbt = Path(sys.executable).parent / "dbt"
     env = {**os.environ, "JOBMARKET_DB": settings.db_path, "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
     result = subprocess.run(
-        [str(dbt), "build", "--profiles-dir", "."],
+        [str(dbt), "build", "--full-refresh", "--profiles-dir", "."],
         cwd=settings.dbt_dir, env=env, capture_output=True, text=True, check=False,
     )
     context.log.info(result.stdout[-4000:])

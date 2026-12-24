@@ -112,14 +112,19 @@ class Searcher:
         return [chunk_id for _, chunk_id in scored[:pool]]
 
     def vector_ranking(self, query: str, allowed: set[str] | None, pool: int) -> list[str]:
+        """Closest passages. Filters are applied INSIDE the query: filtering after taking the closest
+        passages in all of Germany would leave a small city with no results at all."""
         vector = self.embedder.embed([query])[0]
-        rows = self.con.execute(
-            "select chunk_id, posting_id, list_cosine_similarity(embedding, ?::FLOAT[]) as sim "
-            "from rag.chunks order by sim desc, chunk_id limit ?",
-            [vector, pool * 6 if allowed is not None else pool],
-        ).fetchall()
-        ranked = [r[0] for r in rows if r[2] is not None and (allowed is None or r[1] in allowed)]
-        return ranked[:pool]
+        if allowed is None:
+            rows = self.con.execute(
+                "select chunk_id, list_cosine_similarity(embedding, ?::FLOAT[]) as sim from rag.chunks "
+                "order by sim desc, chunk_id limit ?", [vector, pool]).fetchall()
+        else:
+            rows = self.con.execute(
+                "select chunk_id, list_cosine_similarity(embedding, ?::FLOAT[]) as sim from rag.chunks "
+                "where list_contains(?::VARCHAR[], posting_id) order by sim desc, chunk_id limit ?",
+                [vector, sorted(allowed), pool]).fetchall()
+        return [r[0] for r in rows if r[1] is not None]
 
     def search(self, query: str, k: int = 5, mode: str = "hybrid", filters: Filters | None = None,
                pool: int = 60) -> list[Hit]:

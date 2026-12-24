@@ -25,3 +25,4 @@ dagster_home/
 dbt/target/
 dbt/logs/
 data/rag_tfidf.pkl
+dbt/.user.yml

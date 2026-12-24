@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 
-import duckdb
 import streamlit as st
 
 from jobmarket import dashboard_data as dd
@@ -22,26 +21,27 @@ if not DB.exists():
     st.stop()
 
 
-@st.cache_resource
-def connect(path: str):
-    return duckdb.connect(path, read_only=True)
+@st.cache_resource(max_entries=1)
+def connect(path: str, stamp: float):
+    # a private copy, so this page never blocks the pipeline from writing the real file
+    return dd.open_snapshot(Path(path))
 
 
-con = connect(str(DB))
+con = connect(str(DB), dd.db_stamp(DB))
 has_index = con.execute("select count(*) from information_schema.tables where table_schema = 'rag'").fetchone()[0]
 if not has_index:
     st.info("There is no search index yet. Build it once with: `python -m jobmarket.rag build`")
     st.stop()
 
 
-@st.cache_resource
-def searcher_for(path: str, model_file: str):
-    connection = connect(path)
+@st.cache_resource(max_entries=1)
+def searcher_for(path: str, stamp: float, model_file: str):
+    connection = connect(path, stamp)
     return index.Searcher(connection, load_embedder(connection, Path(model_file)))
 
 
 try:
-    searcher = searcher_for(str(DB), str(MODEL))
+    searcher = searcher_for(str(DB), dd.db_stamp(DB), str(MODEL))
 except SystemExit as problem:
     st.error(str(problem))
     st.stop()
