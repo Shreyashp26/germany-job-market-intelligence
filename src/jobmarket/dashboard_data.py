@@ -68,7 +68,7 @@ def postings_by_city(con: duckdb.DuckDBPyConnection, f: Filters, top: int = 15):
         f"""
         select coalesce(p.city, 'No city given') as city, count(*) as postings
         from dim_postings p where {where}
-        group by 1 order by postings desc limit ?
+        group by 1 order by postings desc, 1 limit ?
         """,
         [*values, top],
     ).df()
