@@ -20,8 +20,11 @@ select
     job_types,
     -- the tags as one lowercase text, so patterns can look for words in it
     lower(coalesce(array_to_string(job_types, ' | '), ''))      as job_types_text,
-    -- crude HTML -> text: drop tags, collapse spaces
-    trim({{ regex_replace_all(regex_replace_all('description', "'<[^>]*>'", "' '"), "'\\s+'", "' '") }})
+    -- crude HTML -> text. Some ads arrive with the tags escaped (&lt;li&gt;), so decode the common
+    -- entities first (&amp; first, because some are escaped twice), then drop tags, then collapse spaces.
+    trim({{ regex_replace_all(regex_replace_all(
+        "replace(replace(replace(replace(replace(description, '&amp;', '&'), '&lt;', '<'), '&gt;', '>'), '&nbsp;', ' '), '&amp;', '&')",
+        "'<[^>]*>'", "' '"), "'\\s+'", "' '") }})
                                                              as description_text,
     _fetched_at                                              as fetched_at
 from ranked

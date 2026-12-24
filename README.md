@@ -2,26 +2,26 @@
 
 **Which skills do German job postings ask for, in which cities, at which level?**
 A small end-to-end data project: it downloads about 4,500 job postings from a public API, cleans and models them with SQL,
-runs on a schedule, checks its own data quality, and shows the answers in a dashboard. A cloud version (BigQuery) and a
-question-answering layer (RAG) are the next steps.
+runs on a schedule, checks its own data quality, shows the answers in a dashboard, and lets you search the posting text
+(keyword + vector search, measured on a small test set). A BigQuery version is written but has not run on a real project yet.
 
 ![Dashboard](docs/images/dashboard-overview.png)
 
 ## What it found (one week of data, 16 to 23 December 2026)
 
-Of 4,447 postings in the feed, 1,792 are on Arbeitnow's German board. Of those, **569 have a tech, data or AI job title**.
-Among those 569:
+Of 4,447 postings in the feed, 1,792 are on Arbeitnow's German board. Of those, **538 have a tech, data or AI job title**.
+Among those 538:
 
 | Skill | Postings mentioning it |
 |---|---|
-| Python | 33% |
-| CI/CD | 20% |
-| Git | 20% |
-| AWS | 16% |
+| Python | 32% |
+| Git | 22% |
+| CI/CD | 22% |
+| AWS | 17% |
 | LLM | 16% |
-| SQL | 12.5% |
+| Linux | 16% |
 
-Only 37 of the 569 are junior-level, so any junior result is a rough hint (the dashboard warns when a group is small).
+Only 39 of the 538 are junior-level, so any junior result is a rough hint (the dashboard warns when a group is small).
 Skills are found by their name in the title or description: that shows what ads *mention*, not what a job truly requires.
 
 ## How it works
@@ -46,7 +46,7 @@ flowchart LR
 | Serve | Streamlit | Filters, skill charts, trends, companies, junior vs senior, real postings table |
 | Cloud (ready, not yet run) | BigQuery | Loader plus the same dbt models through database-neutral macros |
 | Package | Docker Compose | One command starts everything |
-| Quality | pytest, ruff, GitHub Actions | 62 offline tests, lint, Docker build check on every pull request |
+| Quality | pytest, ruff, GitHub Actions | 76 offline tests, lint, Docker build check on every pull request |
 
 ## Run it
 
@@ -64,7 +64,7 @@ docker compose up --build          # downloads, models, then starts the dashboar
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -e ".[pipeline,dashboard,dev]"
-python -m pytest -q                       # 62 tests, no internet needed
+python -m pytest -q                       # 76 tests, no internet needed
 python -m jobmarket.pipeline              # download -> DuckDB -> dbt (about a minute)
 python -m streamlit run dashboard/app.py  # http://localhost:8501
 dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the daily schedule
@@ -84,7 +84,9 @@ dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the
 * 12% of German postings have no city (remote or vague locations). City comes from a list plus the first part of the location text.
 * "Tech role" and "level" are rules on the job title and Arbeitnow tags. They are good enough to explore, not a ground truth.
 * The BigQuery path is tested offline only and has not run on a real project yet ([docs/CLOUD.md](docs/CLOUD.md)).
-* RAG ("ask the job market") is not built yet.
+* Search ("Ask the job market", [docs/RAG.md](docs/RAG.md)): vectors are TF-IDF + SVD (not a neural model) and the
+  10-question test set is judged by job titles, which favours keyword search. Neural embeddings via Ollama are supported but not measured yet.
+* The public dashboard ([docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)) shows counts only; the Ask page needs the local database.
 
 ## Data and licensing
 
@@ -95,5 +97,7 @@ before commercial use.
 ## More
 
 * [docs/BUILD_LOG.md](docs/BUILD_LOG.md): step-by-step notes on how it was built
+* [docs/RAG.md](docs/RAG.md): how the search works and how it was measured
+* [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md): counts-only public dashboard and daily snapshots
 * [docs/CLOUD.md](docs/CLOUD.md): BigQuery setup checklist and limits of the free sandbox
 * `sql/01_explore.sql`: starter queries for learning SQL on the raw table

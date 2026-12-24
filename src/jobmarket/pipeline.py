@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def run_dbt(dbt_dir: Path, db_path: Path) -> None:
     dbt = Path(sys.executable).parent / "dbt"
     env = {**os.environ, "JOBMARKET_DB": str(db_path), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
-    result = subprocess.run([str(dbt), "build", "--profiles-dir", "."], cwd=dbt_dir, env=env, check=False)
+    result = subprocess.run([str(dbt), "build", "--full-refresh", "--profiles-dir", "."], cwd=dbt_dir, env=env, check=False)
     if result.returncode != 0:
         raise SystemExit("dbt build failed: see the output above (a failing data test counts as a failure).")
 

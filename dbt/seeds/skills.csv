@@ -1,49 +1,49 @@
-skill,category,pattern
-Python,Language,\bpython\b
-SQL,Language,\bsql\b
-Java,Language,\bjava\b
-JavaScript,Language,\bjavascript\b
-TypeScript,Language,\btypescript\b
-C++,Language,c\+\+
-Scala,Language,\bscala\b
-Go,Language,\bgolang\b
-Rust,Language,\brust\b
-PostgreSQL,Database,\bpostgres(ql)?\b
-MySQL,Database,\bmysql\b
-MongoDB,Database,\bmongodb\b
-Snowflake,Data platform,\bsnowflake\b
-BigQuery,Data platform,\bbigquery\b
-Databricks,Data platform,\bdatabricks\b
-Spark,Data platform,\b(py)?spark\b
-Kafka,Data platform,\bkafka\b
-Airflow,Orchestration,\bairflow\b
-dbt,Orchestration,\bdbt\b
-Dagster,Orchestration,\bdagster\b
-Pandas,Library,\bpandas\b
-NumPy,Library,\bnumpy\b
-scikit-learn,ML,\bscikit-learn\b|\bsklearn\b
-TensorFlow,ML,\btensorflow\b
-PyTorch,ML,\bpytorch\b
-Machine learning,ML,\bmachine[ -]learning\b|\bmaschinelles lernen\b
-Deep learning,ML,\bdeep[ -]learning\b
-NLP,ML,\bnlp\b|natural language processing
-LLM,GenAI,\bllms?\b|large language model
-RAG,GenAI,\brag\b|retrieval[ -]augmented
-LangChain,GenAI,\blangchain\b
-Vector database,GenAI,vector (database|db|store)|\bpinecone\b|\bweaviate\b|\bqdrant\b|\bchroma(db)?\b
-AWS,Cloud,\baws\b|amazon web services
-Azure,Cloud,\bazure\b
-GCP,Cloud,\bgcp\b|google cloud
-Docker,DevOps,\bdocker\b
-Kubernetes,DevOps,\bkubernetes\b|\bk8s\b
-Terraform,DevOps,\bterraform\b
-Git,DevOps,\bgit(hub|lab)?\b
-CI/CD,DevOps,\bci/cd\b|\bcicd\b
-Linux,DevOps,\blinux\b
-Tableau,BI,\btableau\b
-Power BI,BI,\bpower ?bi\b
-Excel,BI,\bexcel\b
-FastAPI,Framework,\bfastapi\b
-Django,Framework,\bdjango\b
-React,Framework,\breact(\.js)?\b
-ETL,Data engineering,\betl\b|\belt\b
+skill,category,pattern,exact
+Python,Language,\bpython\b,0
+SQL,Language,\bsql\b,0
+Java,Language,\bjava\b,0
+JavaScript,Language,\bjavascript\b,0
+TypeScript,Language,\btypescript\b,0
+C++,Language,c\+\+,0
+Scala,Language,\bscala\b,0
+Go,Language,\bgolang\b,0
+Rust,Language,\brust\b,0
+PostgreSQL,Database,\bpostgres(ql)?\b,0
+MySQL,Database,\bmysql\b,0
+MongoDB,Database,\bmongodb\b,0
+Snowflake,Data platform,\bsnowflake\b,0
+BigQuery,Data platform,\bbigquery\b,0
+Databricks,Data platform,\bdatabricks\b,0
+Spark,Data platform,\b(py)?spark\b,0
+Kafka,Data platform,\bkafka\b,0
+Airflow,Orchestration,\bairflow\b,0
+dbt,Orchestration,\bdbt\b,0
+Dagster,Orchestration,\bdagster\b,0
+Pandas,Library,\bpandas\b,0
+NumPy,Library,\bnumpy\b,0
+scikit-learn,ML,\bscikit-learn\b|\bsklearn\b,0
+TensorFlow,ML,\btensorflow\b,0
+PyTorch,ML,\bpytorch\b,0
+Machine learning,ML,\bmachine[ -]learning\b|\bmaschinelles lernen\b,0
+Deep learning,ML,\bdeep[ -]learning\b,0
+NLP,ML,\bnlp\b|natural language processing,0
+LLM,GenAI,\bllms?\b|large language model,0
+RAG,GenAI,\brag\b|retrieval[ -]augmented,0
+LangChain,GenAI,\blangchain\b,0
+Vector database,GenAI,vector (database|db|store)|\bpinecone\b|\bweaviate\b|\bqdrant\b|\bchroma(db)?\b,0
+AWS,Cloud,\baws\b|amazon web services,0
+Azure,Cloud,\bazure\b,0
+GCP,Cloud,\bgcp\b|google cloud,0
+Docker,DevOps,\bdocker\b,0
+Kubernetes,DevOps,\bkubernetes\b|\bk8s\b,0
+Terraform,DevOps,\bterraform\b,0
+Git,DevOps,\bgit(hub|lab)?\b,0
+CI/CD,DevOps,\bci/cd\b|\bcicd\b,0
+Linux,DevOps,\blinux\b,0
+Tableau,BI,\btableau\b,0
+Power BI,BI,\bpower ?bi\b,0
+Excel,BI,\b(Excel|EXCEL)\b,1
+FastAPI,Framework,\bfastapi\b,0
+Django,Framework,\bdjango\b,0
+React,Framework,\b(React|REACT)(\.js|js|JS)?\b,1
+ETL,Data engineering,\betl\b|\belt\b,0

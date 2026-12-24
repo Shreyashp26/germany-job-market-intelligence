@@ -107,9 +107,22 @@ select
         else 'unspecified'
     end                                                         as seniority,
     -- Rough guide from the title only: does this look like a tech / data / AI role?
-    {{ regex_match("lower(s.title)",
-        "'\\b(data|daten|ml|ai|ki|machine learning|software|devops|developer|entwickler|engineer|ingenieur|informatik|it|cloud|security|backend|frontend|full[ -]?stack|analyst|scientist|python|sap|cyber|platform|sre|qa)\\b'") }}
-                                                                as is_tech_role,
+    --   clearly IT words count;
+    --   "engineer" and "ingenieur" count only when the title has no mechanical, electrical, sales,
+    --   quality, production... word (a Sales Engineer or Maschinenbauingenieur is not a tech role).
+    (
+        {{ regex_match("lower(s.title)",
+            "'(^|[^a-zäöüß])(data|daten|datenbank|database|ml|ai|ki|llm|machine learning|software|devops|devsecops|developer|sre|site reliability|informatik|informatiker|it|cloud|security|informationssicherheit|backend|frontend|full[ -]?stack|python|java|sap|cyber|platform|qa|netzwerk|analytics engineer|analytics engineering|sysadmin|rechenzentrum|datacenter|(data|applied|ml|ai|decision) scientist|data science|(data|bi|business intelligence|security|soc|cert|system|analytics) analyst)([^a-zäöüß]|$)|software|systemadministrat|system administrator|windows administrator|netzwerkadministr|fachinformatik|(^|[^a-zäöüß])c#|\\.net|c\\+\\+'") }}
+        or (
+            {{ regex_match("lower(s.title)", "'[a-zäöüß]*entwickler'") }}
+            and not {{ regex_match("lower(s.title)", "'(produkt|projekt|markt|personal|geschäfts|business|stadt|bau|immobilien|trainings?|lern)entwickl'") }}
+        )
+        or (
+            {{ regex_match("lower(s.title)", "'(^|[^a-z])engineer([^a-z]|$)|ingenieur'") }}
+            and not {{ regex_match("lower(s.title)",
+                "'mechanic|maschinenbau|mechatronic|elektro|electrical|electronic|sales|vertrieb|bau|facilit|quality|qualität|process|prozess|production|produktion|manufacturing|field|plc|scada|flight|aircraft|composite|cqv|ehs|tga|energie|anlagen|hardware|customer success|application engineer|chief|supplier|documentation|finance|value|entwicklungsingenieur|robotics|test engineer|planung|fernwärme|validier'") }}
+        )
+    )                                                           as is_tech_role,
     s.description_text
 from scored s
 left join best_city b using (posting_id)
