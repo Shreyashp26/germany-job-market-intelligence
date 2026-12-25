@@ -4,7 +4,7 @@
 shows no job ads, titles, companies or links, so it can be hosted publicly.
 
 * `python -m jobmarket.export` writes `public_data/snapshots/<date>.json` and `latest.json`.
-* `.github/workflows/daily-snapshot.yml` runs the pipeline once a day (06:40 UTC), writes the snapshot and commits
+* `.github/workflows/daily-snapshot.yml` runs the pipeline when started by hand (the daily 06:40 UTC schedule is paused; uncomment it to resume), writes the snapshot and commits
   only `public_data/`. Raw postings and the database never leave the workflow run. The trend chart fills in as days pass.
 * Cities and skills with fewer than 5 postings are not published.
 

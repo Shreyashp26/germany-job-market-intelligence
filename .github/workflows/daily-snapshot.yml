@@ -1,10 +1,11 @@
 name: daily-snapshot
 
-# Once a day: download the feed, rebuild the models, and save one counts-only snapshot to public_data/.
+# Paused: the daily schedule is off, so the public numbers stay as they are. Run it by hand from the Actions tab
+# (or restore the schedule below) to take a new snapshot. It downloads the feed, rebuilds the models, and saves one counts-only snapshot to public_data/.
 # Raw postings and the database stay inside this run and are never committed.
 on:
-  schedule:
-    - cron: "40 6 * * *"
+  # schedule:
+  #   - cron: "40 6 * * *"
   workflow_dispatch:
 
 permissions:
