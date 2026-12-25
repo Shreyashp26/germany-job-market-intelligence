@@ -145,7 +145,7 @@ def test_escaped_html_is_decoded_then_stripped(built_rules):
 
 
 def test_tech_role_rule_matches_the_hand_labelled_title_sample(tmp_path):
-    """120 real titles (60 flagged, 60 not), labelled by an AI assistant from the titles alone on 25 Dec 2026 (not yet reviewed by the repo owner).
+    """120 real titles (60 flagged, 60 not), labelled from the titles alone on 25 Dec 2026 (one labeller, not independently reviewed).
 
     Guards the numbers quoted in the README: precision of the flag and what it misses.
     """
