@@ -98,7 +98,7 @@ otherwise the seed step fails.
 * One week of data from one source. Trends need weeks of daily runs; the schedule only fires while Dagster is running.
 * 12% of German postings have no city (remote or vague locations). City comes from a list plus the first part of the location text.
 * "Tech role" and "level" are rules on the job title and Arbeitnow tags. They are good enough to explore, not a ground truth.
-  I checked the tech flag by hand on 120 random German titles (60 flagged, 60 not; labels in `tests/data/tech_title_labels.csv`, one reader, titles only).
+  The tech flag was checked on 120 random German titles (60 flagged, 60 not; labels in `tests/data/tech_title_labels.csv`). The labels were written by an AI assistant (Claude) reading the titles, not by me, and I have not yet reviewed them. Titles only, one labeller.
   Of 60 flagged, 46 are clearly tech (77%), 7 are borderline (AI product/project managers, SAP finance consultants), 7 are wrong ("Chief of Staff - AI Startup", "Senior Marketing Manager ... AI"). Counting borderline as right, precision is 88%.
   Of 60 not flagged, none was clearly tech and 4 were borderline (AI product managers, People Analytics). The sample is small: treat the real precision as roughly 70 to 90%, and the 538 as a slight overcount.
 * The BigQuery path is tested offline only and has not run on a real project yet ([docs/CLOUD.md](docs/CLOUD.md)).
