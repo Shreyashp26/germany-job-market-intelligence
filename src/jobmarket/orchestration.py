@@ -2,9 +2,10 @@
 
     dagster dev -m jobmarket.orchestration      # opens the web UI at http://localhost:3000
 
-Three assets (a table or file the pipeline produces), each depending on the one before:
+Five assets (a table or file the pipeline produces), each depending on the one before:
 
-    raw_arbeitnow_files  ->  raw_arbeitnow_table  ->  dbt_models
+    raw_arbeitnow_files  ->  raw_arbeitnow_table  ->  dbt_models  ->  search_index
+                         +->  raw_backup
 
 A daily schedule runs all three. Dagster remembers every run, shows the dependency graph
 and lets you re-run just the step that failed.
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import dagster as dg
 
-from jobmarket import arbeitnow, load
+from jobmarket import arbeitnow, backup, load
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,6 +29,7 @@ class Settings(dg.ConfigurableResource):
     db_path: str = str(ROOT / "data" / "jobs.duckdb")
     dbt_dir: str = str(ROOT / "dbt")
     max_pages: int = 100
+    backup_dir: str = ""  # empty: JOBMARKET_BACKUP_DIR, or data/backup
     min_rows: int = 1000  # the feed normally holds about 4,000; far fewer means something broke
 
 
@@ -36,6 +38,16 @@ def raw_arbeitnow_files(context: dg.AssetExecutionContext, settings: Settings) -
     summary = arbeitnow.ingest(Path(settings.raw_dir), max_pages=settings.max_pages)
     context.log.info(summary)
     return dg.MaterializeResult(metadata={k: v for k, v in summary.items() if k != "file"})
+
+
+@dg.asset(
+    deps=[raw_arbeitnow_files],
+    group_name="pipeline",
+    description="Compressed copy of the raw files in the backup folder (the only history once postings leave the feed).",
+)
+def raw_backup(settings: Settings) -> dg.MaterializeResult:
+    folder = Path(settings.backup_dir) if settings.backup_dir else backup.default_backup_dir()
+    return dg.MaterializeResult(metadata={**backup.backup_raw(Path(settings.raw_dir), folder), "folder": str(folder)})
 
 
 @dg.asset(
@@ -77,6 +89,17 @@ def dbt_models(context: dg.AssetExecutionContext, settings: Settings) -> None:
         raise dg.Failure(description="dbt build failed", metadata={"output": result.stdout[-4000:]})
 
 
+@dg.asset(
+    deps=[dbt_models],
+    group_name="pipeline",
+    description="The search index (passages and vectors) behind the Ask page, rebuilt from the new data.",
+)
+def search_index(settings: Settings) -> dg.MaterializeResult:
+    from jobmarket.rag.rebuild import rebuild  # needs the `rag` extra
+
+    return dg.MaterializeResult(metadata={"passages": rebuild(Path(settings.db_path))})
+
+
 daily_job = dg.define_asset_job(
     "daily_pipeline", selection=dg.AssetSelection.groups("pipeline"),
 )
@@ -86,7 +109,7 @@ daily_schedule = dg.ScheduleDefinition(
 )
 
 defs = dg.Definitions(
-    assets=[raw_arbeitnow_files, raw_arbeitnow_table, dbt_models],
+    assets=[raw_arbeitnow_files, raw_backup, raw_arbeitnow_table, dbt_models, search_index],
     asset_checks=[enough_rows],
     jobs=[daily_job],
     schedules=[daily_schedule],

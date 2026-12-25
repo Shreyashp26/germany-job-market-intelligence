@@ -26,7 +26,7 @@ jobs:
           cache: pip
       - run: pip install -e ".[pipeline,dashboard]"
       - name: Collect, model, test
-        run: python -m jobmarket.pipeline
+        run: python -m jobmarket.pipeline --no-backup --skip-rag
       - name: Write the counts-only snapshot
         run: python -m jobmarket.export
       - name: Commit the snapshot
