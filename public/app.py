@@ -59,7 +59,7 @@ with right:
 
 st.subheader("Skill share over time")
 if len(snapshots) < 2:
-    st.info("Only one snapshot so far. A daily run adds one per day, so this chart fills in over the coming weeks.")
+    st.info("Only one snapshot so far. Each snapshot adds one point to this chart.")
 else:
     history = pd.DataFrame([{"date": s["date"], "skill": r["skill"], "share_pct": r["share_pct"]}
                             for s in snapshots for r in s["skills_tech"]])

@@ -5,7 +5,7 @@ A small end-to-end data project: it downloads about 4,500 job postings from a pu
 runs on a schedule, checks its own data quality, shows the answers in a dashboard, and lets you search the posting text
 (keyword + vector search, measured on a small test set). A BigQuery version is written but has not run on a real project yet.
 
-**Live demo (counts only, updated daily): https://germany-job-skills.streamlit.app**
+**Live demo (counts only, last snapshot 25 Dec 2026): https://germany-job-skills.streamlit.app**
 
 ![Dashboard](docs/images/dashboard-overview.png)
 
@@ -116,6 +116,6 @@ before commercial use.
 
 * [docs/BUILD_LOG.md](docs/BUILD_LOG.md): step-by-step notes on how it was built
 * [docs/RAG.md](docs/RAG.md): how the search works and how it was measured
-* [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md): counts-only public dashboard and daily snapshots
+* [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md): counts-only public dashboard and snapshots
 * [docs/CLOUD.md](docs/CLOUD.md): BigQuery setup checklist and limits of the free sandbox
 * `sql/01_explore.sql`: starter queries for learning SQL on the raw table
