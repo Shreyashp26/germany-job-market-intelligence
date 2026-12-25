@@ -2,15 +2,15 @@
  "cities_tech": [
   {
    "city": "Berlin",
-   "postings": 128
+   "postings": 108
   },
   {
    "city": "Munich",
-   "postings": 91
+   "postings": 75
   },
   {
    "city": "Cologne",
-   "postings": 17
+   "postings": 18
   },
   {
    "city": "Frankfurt",
@@ -18,30 +18,26 @@
   },
   {
    "city": "Parsdorf",
-   "postings": 15
+   "postings": 12
   },
   {
    "city": "Hamburg",
-   "postings": 14
-  },
-  {
-   "city": "Karlsruhe",
-   "postings": 11
-  },
-  {
-   "city": "Düsseldorf",
-   "postings": 8
-  },
-  {
-   "city": "Nuremberg",
-   "postings": 8
+   "postings": 10
   },
   {
    "city": "Regensburg",
    "postings": 8
   },
   {
-   "city": "Heidelberg",
+   "city": "Dresden",
+   "postings": 7
+  },
+  {
+   "city": "Karlsruhe",
+   "postings": 7
+  },
+  {
+   "city": "Nuremberg",
    "postings": 7
   },
   {
@@ -49,298 +45,299 @@
    "postings": 7
   },
   {
-   "city": "Bonn",
+   "city": "Heidelberg",
    "postings": 6
-  },
-  {
-   "city": "Dresden",
-   "postings": 5
   }
  ],
- "city_missing_tech": 74,
- "date": "2026-12-24",
- "germany_postings": 1709,
+ "city_missing_tech": 67,
+ "date": "2026-12-25",
+ "germany_postings": 1492,
  "junior_vs_senior": {
   "counts": {
-   "junior": 35,
-   "senior": 198
+   "junior": 31,
+   "senior": 174
   },
   "rows": [
    {
     "level": "junior",
-    "share_pct": 28.6,
-    "skill": "Python"
-   },
-   {
-    "level": "junior",
-    "share_pct": 25.7,
+    "share_pct": 35.5,
     "skill": "Git"
    },
    {
     "level": "junior",
-    "share_pct": 20.0,
+    "share_pct": 25.8,
+    "skill": "Python"
+   },
+   {
+    "level": "junior",
+    "share_pct": 22.6,
+    "skill": "Kubernetes"
+   },
+   {
+    "level": "junior",
+    "share_pct": 22.6,
     "skill": "SQL"
    },
    {
     "level": "junior",
-    "share_pct": 17.1,
-    "skill": "Kubernetes"
+    "share_pct": 19.4,
+    "skill": "LLM"
    },
    {
     "level": "junior",
-    "share_pct": 17.1,
-    "skill": "LLM"
-   },
-   {
-    "level": "senior",
-    "share_pct": 33.8,
-    "skill": "Python"
-   },
-   {
-    "level": "senior",
-    "share_pct": 30.3,
-    "skill": "CI/CD"
-   },
-   {
-    "level": "senior",
-    "share_pct": 22.7,
-    "skill": "AWS"
-   },
-   {
-    "level": "senior",
-    "share_pct": 21.7,
-    "skill": "Git"
-   },
-   {
-    "level": "senior",
-    "share_pct": 18.2,
-    "skill": "LLM"
-   },
-   {
-    "level": "senior",
-    "share_pct": 17.7,
-    "skill": "Kubernetes"
-   },
-   {
-    "level": "senior",
-    "share_pct": 17.2,
+    "share_pct": 16.1,
     "skill": "TypeScript"
    },
    {
     "level": "senior",
-    "share_pct": 14.6,
+    "share_pct": 35.1,
+    "skill": "Python"
+   },
+   {
+    "level": "senior",
+    "share_pct": 32.2,
+    "skill": "CI/CD"
+   },
+   {
+    "level": "senior",
+    "share_pct": 22.4,
+    "skill": "Git"
+   },
+   {
+    "level": "senior",
+    "share_pct": 21.8,
+    "skill": "AWS"
+   },
+   {
+    "level": "senior",
+    "share_pct": 19.5,
+    "skill": "LLM"
+   },
+   {
+    "level": "senior",
+    "share_pct": 18.4,
+    "skill": "Kubernetes"
+   },
+   {
+    "level": "senior",
+    "share_pct": 16.7,
+    "skill": "TypeScript"
+   },
+   {
+    "level": "senior",
+    "share_pct": 16.1,
     "skill": "Terraform"
    },
    {
     "level": "senior",
-    "share_pct": 14.1,
-    "skill": "Azure"
-   },
-   {
-    "level": "senior",
-    "share_pct": 13.6,
+    "share_pct": 14.9,
     "skill": "Linux"
    },
    {
     "level": "senior",
-    "share_pct": 13.6,
+    "share_pct": 14.4,
     "skill": "SQL"
    },
    {
     "level": "senior",
-    "share_pct": 11.6,
+    "share_pct": 13.8,
+    "skill": "Azure"
+   },
+   {
+    "level": "senior",
+    "share_pct": 12.6,
     "skill": "Java"
    }
   ]
  },
  "levels_tech": {
-  "experienced": 146,
-  "junior": 35,
-  "senior": 198,
-  "student": 28,
-  "unspecified": 100
+  "experienced": 127,
+  "junior": 31,
+  "senior": 174,
+  "student": 24,
+  "unspecified": 88
  },
  "skills_tech": [
   {
    "category": "Language",
-   "postings": 174,
-   "share_pct": 34.3,
+   "postings": 147,
+   "share_pct": 33.1,
    "skill": "Python"
   },
   {
    "category": "DevOps",
-   "postings": 119,
-   "share_pct": 23.5,
+   "postings": 102,
+   "share_pct": 23.0,
    "skill": "CI/CD"
   },
   {
    "category": "DevOps",
-   "postings": 116,
-   "share_pct": 22.9,
+   "postings": 100,
+   "share_pct": 22.5,
    "skill": "Git"
   },
   {
    "category": "GenAI",
-   "postings": 87,
-   "share_pct": 17.2,
+   "postings": 82,
+   "share_pct": 18.5,
    "skill": "LLM"
   },
   {
    "category": "Cloud",
-   "postings": 85,
-   "share_pct": 16.8,
+   "postings": 77,
+   "share_pct": 17.3,
    "skill": "AWS"
   },
   {
    "category": "DevOps",
-   "postings": 80,
-   "share_pct": 15.8,
-   "skill": "Linux"
-  },
-  {
-   "category": "DevOps",
-   "postings": 74,
-   "share_pct": 14.6,
+   "postings": 67,
+   "share_pct": 15.1,
    "skill": "Kubernetes"
   },
   {
    "category": "Cloud",
-   "postings": 73,
+   "postings": 64,
    "share_pct": 14.4,
    "skill": "Azure"
   },
   {
    "category": "Language",
-   "postings": 71,
-   "share_pct": 14.0,
+   "postings": 63,
+   "share_pct": 14.2,
    "skill": "TypeScript"
   },
   {
+   "category": "DevOps",
+   "postings": 61,
+   "share_pct": 13.7,
+   "skill": "Linux"
+  },
+  {
    "category": "Language",
-   "postings": 64,
-   "share_pct": 12.6,
+   "postings": 61,
+   "share_pct": 13.7,
    "skill": "SQL"
   },
   {
-   "category": "DevOps",
-   "postings": 58,
-   "share_pct": 11.4,
-   "skill": "Docker"
-  },
-  {
    "category": "Language",
-   "postings": 51,
-   "share_pct": 10.1,
+   "postings": 49,
+   "share_pct": 11.0,
    "skill": "Java"
   },
   {
-   "category": "Cloud",
+   "category": "DevOps",
    "postings": 48,
-   "share_pct": 9.5,
-   "skill": "GCP"
+   "share_pct": 10.8,
+   "skill": "Docker"
   },
   {
    "category": "DevOps",
-   "postings": 48,
-   "share_pct": 9.5,
+   "postings": 45,
+   "share_pct": 10.1,
    "skill": "Terraform"
   },
   {
-   "category": "Language",
-   "postings": 47,
-   "share_pct": 9.3,
-   "skill": "C++"
-  },
-  {
-   "category": "Framework",
+   "category": "Cloud",
    "postings": 40,
-   "share_pct": 7.9,
-   "skill": "React"
-  },
-  {
-   "category": "ML",
-   "postings": 39,
-   "share_pct": 7.7,
-   "skill": "Machine learning"
+   "share_pct": 9.0,
+   "skill": "GCP"
   },
   {
    "category": "Database",
-   "postings": 35,
-   "share_pct": 6.9,
+   "postings": 32,
+   "share_pct": 7.2,
    "skill": "PostgreSQL"
   },
   {
+   "category": "Framework",
+   "postings": 32,
+   "share_pct": 7.2,
+   "skill": "React"
+  },
+  {
    "category": "Language",
+   "postings": 31,
+   "share_pct": 7.0,
+   "skill": "C++"
+  },
+  {
+   "category": "ML",
    "postings": 30,
+   "share_pct": 6.8,
+   "skill": "Machine learning"
+  },
+  {
+   "category": "Data platform",
+   "postings": 29,
+   "share_pct": 6.5,
+   "skill": "Kafka"
+  },
+  {
+   "category": "Language",
+   "postings": 26,
    "share_pct": 5.9,
    "skill": "JavaScript"
   },
   {
-   "category": "Data platform",
-   "postings": 30,
-   "share_pct": 5.9,
-   "skill": "Kafka"
-  },
-  {
    "category": "GenAI",
-   "postings": 27,
-   "share_pct": 5.3,
+   "postings": 23,
+   "share_pct": 5.2,
    "skill": "RAG"
   },
   {
-   "category": "Language",
-   "postings": 22,
-   "share_pct": 4.3,
-   "skill": "Rust"
-  },
-  {
    "category": "Data platform",
    "postings": 22,
-   "share_pct": 4.3,
+   "share_pct": 5.0,
    "skill": "Spark"
   },
   {
    "category": "Data platform",
-   "postings": 21,
-   "share_pct": 4.1,
+   "postings": 20,
+   "share_pct": 4.5,
    "skill": "Databricks"
   },
   {
-   "category": "Data engineering",
+   "category": "Language",
    "postings": 20,
-   "share_pct": 3.9,
+   "share_pct": 4.5,
+   "skill": "Rust"
+  },
+  {
+   "category": "Data engineering",
+   "postings": 19,
+   "share_pct": 4.3,
    "skill": "ETL"
   },
   {
-   "category": "ML",
-   "postings": 16,
-   "share_pct": 3.2,
-   "skill": "PyTorch"
-  },
-  {
-   "category": "Database",
-   "postings": 13,
-   "share_pct": 2.6,
-   "skill": "MongoDB"
-  },
-  {
    "category": "Orchestration",
-   "postings": 13,
-   "share_pct": 2.6,
+   "postings": 14,
+   "share_pct": 3.2,
    "skill": "dbt"
   },
   {
-   "category": "BI",
+   "category": "Database",
    "postings": 11,
-   "share_pct": 2.2,
+   "share_pct": 2.5,
+   "skill": "MongoDB"
+  },
+  {
+   "category": "ML",
+   "postings": 11,
+   "share_pct": 2.5,
+   "skill": "PyTorch"
+  },
+  {
+   "category": "BI",
+   "postings": 10,
+   "share_pct": 2.3,
    "skill": "Excel"
   },
   {
    "category": "BI",
-   "postings": 11,
-   "share_pct": 2.2,
+   "postings": 10,
+   "share_pct": 2.3,
    "skill": "Power BI"
   }
  ],
- "tech_postings": 507
+ "tech_postings": 444
 }
