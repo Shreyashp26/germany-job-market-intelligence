@@ -142,3 +142,26 @@ def test_escaped_html_is_decoded_then_stripped(built_rules):
     text = one(built_rules, "select description_text from dim_postings where posting_id = 'h1'")[0][0]
     assert "<" not in text and "&lt;" not in text and "&amp;" not in text
     assert "Python & SQL" in text
+
+
+def test_tech_role_rule_matches_the_hand_labelled_title_sample(tmp_path):
+    """120 real titles (60 flagged, 60 not), read and labelled by hand on 25 Dec 2026.
+
+    Guards the numbers quoted in the README: precision of the flag and what it misses.
+    """
+    import csv
+    from pathlib import Path
+
+    with (Path(__file__).parent / "data" / "tech_title_labels.csv").open(encoding="utf-8") as f:
+        labels = list(csv.DictReader(f))
+    rows = [row(f"s{i}", "Berlin", EN, title=r["title"]) for i, r in enumerate(labels)]
+    got = dict(one(build(tmp_path, rows), "select posting_id, is_tech_role from dim_postings"))
+    flagged = [(r, got[f"s{i}"]) for i, r in enumerate(labels)]
+    # the rule must reproduce the flags recorded when the sample was labelled
+    assert all(int(r["rule_flags_tech"]) == int(v) for r, v in flagged)
+    flagged_labels = [r["hand_label"] for r, v in flagged if v]
+    precision_strict = flagged_labels.count("tech") / len(flagged_labels)
+    precision_lenient = 1 - flagged_labels.count("not_tech") / len(flagged_labels)
+    assert precision_strict >= 0.75 and precision_lenient >= 0.85
+    missed = [r["hand_label"] for r, v in flagged if not v]
+    assert missed.count("tech") == 0 and missed.count("borderline") <= 5
