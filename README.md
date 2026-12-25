@@ -103,7 +103,7 @@ otherwise the seed step fails.
   Of 60 not flagged, none was clearly tech and 4 were borderline (AI product managers, People Analytics). The sample is small: treat the real precision as roughly 70 to 90%, and the 538 as a slight overcount.
 * The BigQuery path is tested offline only and has not run on a real project yet ([docs/CLOUD.md](docs/CLOUD.md)).
 * Search ("Ask the job market", [docs/RAG.md](docs/RAG.md)): vectors are TF-IDF + SVD (not a neural model) and the
-  10-question test set is judged by job titles, which favours keyword search. Neural embeddings via Ollama are supported but not measured yet.
+  10-question test set is judged by job titles, which favours keyword search. On the same data, Ollama embeddings (nomic-embed-text) raised vector precision@5 from 0.58 to 0.80 (keyword 0.78, hybrid 0.80, MRR 1.00); with only 10 questions judged by job titles, that is a small test, not a benchmark.
 * The public dashboard ([docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)) shows counts only; the Ask page needs the local database.
 
 ## Data and licensing
