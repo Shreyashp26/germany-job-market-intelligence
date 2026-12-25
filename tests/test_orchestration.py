@@ -31,12 +31,13 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setattr(arbeitnow, "ingest", fake_ingest)
     shutil.copytree(ROOT / "dbt", tmp_path / "dbt", ignore=shutil.ignore_patterns("target", "logs"))
     return orchestration.Settings(raw_dir=str(tmp_path / "raw"), db_path=str(tmp_path / "t.duckdb"),
-                                  dbt_dir=str(tmp_path / "dbt"), min_rows=1)
+                                  dbt_dir=str(tmp_path / "dbt"), min_rows=1,
+                                  backup_dir=str(tmp_path / "backup"))
 
 
 def run(settings):
     return dg.materialize(
-        [orchestration.raw_arbeitnow_files, orchestration.raw_arbeitnow_table,
+        [orchestration.raw_arbeitnow_files, orchestration.raw_backup, orchestration.raw_arbeitnow_table,
          orchestration.dbt_models, orchestration.enough_rows],
         resources={"settings": settings}, raise_on_error=False,
     )
@@ -66,4 +67,22 @@ def test_definitions_have_a_daily_berlin_schedule():
     assert schedule.cron_schedule == "30 7 * * *"
     assert schedule.execution_timezone == "Europe/Berlin"
     assert json.dumps(sorted(a.key.to_user_string() for a in orchestration.defs.resolve_all_asset_specs())) \
-        == json.dumps(["dbt_models", "raw_arbeitnow_files", "raw_arbeitnow_table"])
+        == json.dumps(["dbt_models", "raw_arbeitnow_files", "raw_arbeitnow_table", "raw_backup", "search_index"])
+
+
+def test_the_backup_asset_writes_compressed_copies(settings, tmp_path):
+    assert run(settings).success
+    assert list((tmp_path / "backup").glob("arbeitnow/dt=*/jobs.jsonl.gz"))
+
+
+def test_the_search_index_asset_rebuilds_after_the_models(settings, monkeypatch):
+    import jobmarket.rag.rebuild as rebuild_module
+
+    monkeypatch.setattr(rebuild_module, "rebuild", lambda db_path, *a, **k: 5)
+    result = dg.materialize(
+        [orchestration.raw_arbeitnow_files, orchestration.raw_arbeitnow_table, orchestration.dbt_models,
+         orchestration.search_index],
+        resources={"settings": settings}, raise_on_error=False)
+    assert result.success
+    event = result.get_asset_materialization_events()[-1]
+    assert event.materialization.metadata["passages"].value == 5

@@ -76,6 +76,11 @@ python -m streamlit run dashboard/app.py  # http://localhost:8501
 dagster dev -m jobmarket.orchestration -p 3100   # optional: Dagster UI with the daily schedule
 ```
 
+**Back up your raw files.** Arbeitnow keeps only about a week of postings, and your daily files are the only history.
+The pipeline copies them (compressed) to `data/backup` after every download. For real protection, point it at another
+disk or a synced folder: `export JOBMARKET_BACKUP_DIR=~/Dropbox/job-market-backup`. Restore with `python -m jobmarket.backup --restore`.
+The same run rebuilds the search index (`--skip-rag` to skip). Keep the backup private: the ads belong to their publishers.
+
 **Older database?** `python -m jobmarket.pipeline` and Dagster already run `dbt build --full-refresh`. If you run dbt by hand
 on a database made before the skills seed gained its `exact` column, use `cd dbt && dbt build --full-refresh --profiles-dir .` once,
 otherwise the seed step fails.
